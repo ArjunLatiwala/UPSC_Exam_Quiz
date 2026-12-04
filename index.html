@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UPSC Quiz — AI-Powered PDF Practice</title>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap");
+
+:root {
+  --bg: #09090b;
+  --surface: #111114;
+  --card: #16161a;
+  --card-hover: #1c1c21;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #fafafa;
+  --text-secondary: #a1a1aa;
+  --muted: #71717a;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.12);
+  --green: #22c55e;
+  --green-soft: rgba(34, 197, 94, 0.12);
+  --red: #ef4444;
+  --red-soft: rgba(239, 68, 68, 0.12);
+  --radius: 12px;
+
+  --tag-polity: #8b5cf6;
+  --tag-ir: #0ea5e9;
+  --tag-eco: #10b981;
+  --tag-sec: #f59e0b;
+  --tag-env: #22c55e;
+  --tag-soc: #ec4899;
+  --tag-sci: #3b82f6;
+  --tag-cul: #a855f7;
+  --tag-eth: #f43f5e;
+  --tag-sch: #14b8a6;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+button, input, .mcq-opt-card, .bank-card, .source-card, .mcq-option {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+body.modal-open { overflow: hidden; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(9, 9, 11, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #4f46e5);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+}
+.brand-count {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.top-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.top-nav-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--card-hover); }
+
+.import-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.import-trigger-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.import-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+/* ── MAIN CONTAINER ── */
+.container { max-width: 920px; margin: 0 auto; padding: 24px 24px 64px; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.icon-btn.active { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+
+.filter-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+.empty-state {
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+/* ── TAG BADGES ── */
+.card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.tag-polity { background: rgba(139, 92, 246, 0.14); color: #c4b5fd; }
+.tag-ir { background: rgba(14, 165, 233, 0.14); color: #7dd3fc; }
+.tag-eco { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
+.tag-sec { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+.tag-env { background: rgba(34, 197, 94, 0.14); color: #86efac; }
+.tag-soc { background: rgba(236, 72, 153, 0.14); color: #f9a8d4; }
+.tag-sci { background: rgba(59, 130, 246, 0.14); color: #93c5fd; }
+.tag-cul { background: rgba(168, 85, 247, 0.14); color: #d8b4fe; }
+.tag-eth { background: rgba(244, 63, 94, 0.14); color: #fda4af; }
+.tag-sch { background: rgba(20, 184, 166, 0.14); color: #5eead4; }
+
+/* ── LAUNCHER & QUICK BANKS ── */
+#mcq-view { display: block; max-width: 860px; margin: 0 auto; }
+.mcq-launcher { padding: 4px 0 32px; }
+.launcher-head { margin-bottom: 18px; }
+.launcher-head h2 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+.launcher-head p { color: var(--text-secondary); font-size: 0.9rem; }
+
+.quick-banks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.bank-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.bank-card:hover:not(.disabled) { border-color: var(--border-strong); background: var(--card-hover); transform: translateY(-1px); }
+.bank-card.disabled { opacity: 0.45; cursor: not-allowed; }
+.bank-title { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+.bank-sub { font-size: 0.74rem; color: var(--muted); }
+.bank-count { font-family: "JetBrains Mono", monospace; font-size: 0.82rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.bank-count.mistakes { background: var(--red-soft); color: #fca5a5; }
+.bank-count.bookmarks { background: var(--amber-soft); color: #fcd34d; }
+
+.mcq-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.mcq-opt-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mcq-opt-card:hover { border-color: var(--border-strong); background: var(--card-hover); transform: translateY(-1px); }
+.mcq-opt-card .opt-top { display: flex; align-items: center; justify-content: space-between; }
+.mcq-opt-card .opt-label { font-size: 0.86rem; font-weight: 600; color: var(--text); }
+.mcq-opt-card .opt-count { font-family: "JetBrains Mono", monospace; font-size: 0.74rem; color: var(--muted); }
+
+.launcher-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.num-q-row { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--text-secondary); }
+.num-q-row input {
+  width: 72px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.88rem;
+}
+.start-quiz-btn {
+  padding: 10px 24px;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.start-quiz-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.start-quiz-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Topic -> PDF Sources Page */
+#mcq-topic-view { display: none; padding: 4px 0 32px; }
+.topic-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.topic-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.topic-title-wrap h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+.topic-total-pill {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.source-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 0.8rem; color: var(--text-secondary); }
+.source-toolbar-actions { display: flex; gap: 8px; }
+.source-list { display: grid; gap: 10px; margin-bottom: 20px; }
+.source-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.source-card:hover { border-color: var(--border-strong); background: var(--card-hover); }
+.source-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+.source-card-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.source-card-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.source-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.source-card.selected .source-check { background: var(--accent); border-color: var(--accent); }
+.source-name { font-size: 0.9rem; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-sub { font-size: 0.75rem; color: var(--muted); }
+.source-count {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.source-card.selected .source-count { border-color: rgba(99, 102, 241, 0.4); color: var(--accent-hover); }
+.source-del-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--red-soft);
+  color: #fca5a5;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  transition: all 0.15s ease;
+}
+.source-del-btn:hover { background: var(--red); color: #fff; }
+
+/* Quiz Runner & Palette */
+.mcq-quiz-area { display: none; }
+.mcq-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+.mcq-progress-text { font-size: 0.82rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.mcq-progress-text strong { color: var(--text); font-family: "JetBrains Mono", monospace; }
+.mcq-header-right { display: flex; align-items: center; gap: 10px; }
+.mcq-score-live { display: flex; gap: 10px; font-family: "JetBrains Mono", monospace; font-size: 0.82rem; font-weight: 600; }
+.mcq-score-live .s-correct { color: var(--green); }
+.mcq-score-live .s-wrong { color: var(--red); }
+.mcq-prog-bar { height: 4px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; margin-bottom: 14px; overflow: hidden; }
+.mcq-prog-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+
+.palette-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.palette-wrap.collapsed .palette-grid { display: none; }
+.palette-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.76rem; color: var(--text-secondary); cursor: pointer; }
+.palette-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.7rem; color: var(--muted); }
+.palette-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pal-btn {
+  width: 30px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.12s ease;
+}
+.pal-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.pal-btn.current { box-shadow: 0 0 0 2px var(--accent); color: var(--text); }
+.pal-btn.p-correct { background: var(--green-soft); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+.pal-btn.p-wrong { background: var(--red-soft); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+.pal-btn.p-skipped { background: rgba(255, 255, 255, 0.05); color: var(--muted); }
+.pal-btn.p-flagged::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.mcq-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
+}
+.mcq-qnum { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; font-size: 0.76rem; color: var(--muted); font-family: "JetBrains Mono", monospace; flex-wrap: wrap; }
+.mcq-qnum-left, .mcq-qnum-right { display: flex; align-items: center; gap: 8px; }
+.mcq-question { font-size: 1.05rem; font-weight: 500; line-height: 1.6; color: var(--text); margin-bottom: 20px; }
+.mcq-options { display: grid; gap: 8px; }
+.mcq-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: var(--surface);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.mcq-option > div:last-child { min-width: 0; }
+.mcq-option:hover:not(.locked) { border-color: var(--accent); color: var(--text); background: var(--card-hover); }
+.mcq-option.correct { border-color: rgba(34, 197, 94, 0.6) !important; background: var(--green-soft) !important; color: var(--text); }
+.mcq-option.wrong { border-color: rgba(239, 68, 68, 0.6) !important; background: var(--red-soft) !important; color: var(--text); }
+.opt-letter {
+  min-width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.mcq-option:hover:not(.locked) .opt-letter { background: var(--accent); color: #fff; }
+.mcq-option.correct .opt-letter { background: var(--green); color: #09090b; }
+.mcq-option.wrong .opt-letter { background: var(--red); color: #fff; }
+
+.mcq-explanation {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: 8px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  display: none;
+}
+.mcq-explanation.show { display: block; }
+.explanation-label { font-size: 0.7rem; letter-spacing: 0.08em; color: var(--amber); text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+
+.mcq-actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.mcq-actions-left, .mcq-actions-right { display: flex; gap: 8px; }
+.mcq-btn {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mcq-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--card-hover); }
+.mcq-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.mcq-btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.mcq-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Results */
+.mcq-result { display: none; text-align: center; padding: 12px 0; }
+.result-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px 24px; margin-bottom: 24px; }
+.result-circle {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 4px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  background: var(--accent-soft);
+}
+.result-pct { font-family: "JetBrains Mono", monospace; font-size: 2rem; font-weight: 700; color: var(--text); }
+.result-label { font-size: 0.72rem; color: var(--text-secondary); }
+.result-grade { font-size: 1.35rem; font-weight: 700; margin-bottom: 18px; }
+.result-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 520px; margin: 0 auto 24px; }
+.rs-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.rs-item .rs-num { font-family: "JetBrains Mono", monospace; font-size: 1.4rem; font-weight: 700; }
+.rs-item .rs-lbl { font-size: 0.72rem; color: var(--muted); }
+.rs-item.c .rs-num { color: var(--green); }
+.rs-item.w .rs-num { color: var(--red); }
+.rs-item.s .rs-num { color: var(--amber); }
+.result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.result-btn {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.result-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--card-hover); }
+.result-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.result-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.missed-review { text-align: left; }
+.missed-review h3 { font-size: 1rem; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+.missed-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; }
+.missed-item .mq { font-size: 0.9rem; font-weight: 600; color: var(--text); margin: 8px 0; }
+.missed-item .ma { font-size: 0.84rem; color: var(--green); margin-bottom: 4px; }
+.missed-item .mu { font-size: 0.84rem; color: var(--red); margin-bottom: 4px; }
+.missed-item .me { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.55; }
+
+/* ── MODALS ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.modal-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+}
+.modal-close:hover { color: var(--text); border-color: var(--border-strong); }
+.modal-sub { font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5; }
+
+.pdf-inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.pdf-file-card {
+  background: var(--surface);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 14px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.pdf-file-card:hover, .pdf-file-card.has-file { border-color: var(--accent); background: var(--accent-soft); }
+.pdf-file-card label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 8px; cursor: pointer; }
+.pdf-file-card input[type="file"] { width: 100%; font-size: 0.76rem; color: var(--text-secondary); cursor: pointer; }
+.pdf-name-row { margin-bottom: 14px; }
+.pdf-name-row label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.pdf-name-row input, .search-bar-row input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.86rem;
+}
+.pdf-actions-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pdf-btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pdf-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--card-hover); }
+.pdf-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pdf-btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.pdf-btn.danger { border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; margin-left: auto; }
+.pdf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pdf-status { margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 0.82rem; line-height: 1.5; display: none; }
+.pdf-status.show { display: block; }
+.pdf-status.info { background: var(--accent-soft); border: 1px solid rgba(99, 102, 241, 0.3); color: #c7d2fe; }
+.pdf-status.ok { background: var(--green-soft); border: 1px solid rgba(34, 197, 94, 0.3); color: #bbf7d0; }
+.pdf-status.err { background: var(--red-soft); border: 1px solid rgba(239, 68, 68, 0.3); color: #fecaca; }
+
+/* Search Modal */
+.search-bar-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.search-results { display: grid; gap: 10px; }
+.search-hit {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+.search-hit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.search-reason { font-size: 0.74rem; color: var(--accent-hover); font-style: italic; }
+.search-q { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.search-ans { font-size: 0.82rem; color: var(--green); margin-bottom: 6px; font-weight: 500; }
+.search-expl { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.55; }
+
+/* Stats Modal */
+.stats-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.stat-box .sb-val { font-family: "JetBrains Mono", monospace; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.stat-box .sb-lbl { font-size: 0.72rem; color: var(--muted); }
+.stats-section-title { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.subj-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.8rem; }
+.subj-bar-name { width: 110px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subj-bar-track { flex: 1; height: 7px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; }
+.subj-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+.subj-bar-pct { width: 78px; text-align: right; font-family: "JetBrains Mono", monospace; font-size: 0.74rem; color: var(--text-secondary); }
+.hist-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; font-size: 0.8rem; }
+.hist-pct { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--accent-hover); }
+
+.mcq-question, .mcq-option, .mcq-explanation, .missed-item, .search-hit {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 10px 14px; gap: 10px; }
+  .topbar-right { width: 100%; justify-content: space-between; gap: 6px; }
+  .top-nav-btn, .import-trigger-btn { flex: 1 1 auto; justify-content: center; min-height: 40px; padding: 8px 10px; font-size: 0.78rem; }
+  .container { padding: 16px 14px 56px; }
+  .launcher-head h2 { font-size: 1.3rem; }
+  .launcher-head p { font-size: 0.84rem; }
+  .quick-banks { grid-template-columns: 1fr; gap: 8px; }
+  .bank-card { padding: 12px 14px; min-height: 54px; }
+  .mcq-options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mcq-opt-card { min-width: 0; padding: 12px; }
+  .mcq-opt-card .opt-label { font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .topic-title-wrap { width: 100%; gap: 8px; }
+  .topic-title-wrap h2 { font-size: 1.18rem; }
+  .source-toolbar { flex-wrap: wrap; }
+  .source-card { padding: 12px; gap: 10px; }
+  .source-name { white-space: normal; word-break: break-word; font-size: 0.85rem; }
+  .source-del-btn { width: 34px; height: 34px; }
+  .launcher-footer { padding: 14px; gap: 12px; }
+  .num-q-row { width: 100%; justify-content: space-between; }
+  .num-q-row input { font-size: 16px; min-height: 40px; width: 84px; }
+  .start-quiz-btn { width: 100%; min-height: 44px; font-size: 0.95rem; }
+
+  .palette-wrap { padding: 10px 12px; }
+  .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
+  .pal-btn { width: 100%; height: 34px; font-size: 0.76rem; }
+  .mcq-card { padding: 18px 14px; border-radius: 14px; }
+  .mcq-question { font-size: 0.98rem; line-height: 1.55; margin-bottom: 16px; }
+  .mcq-option { padding: 12px; min-height: 48px; font-size: 0.88rem; gap: 10px; }
+  .mcq-actions { gap: 8px; }
+  .mcq-actions-left, .mcq-actions-right { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mcq-btn { min-height: 44px; padding: 10px 12px; text-align: center; }
+
+  .result-card { padding: 24px 16px; }
+  .result-stats { grid-template-columns: repeat(2, 1fr); }
+  .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .result-actions .result-btn:last-child { grid-column: 1 / -1; }
+  .result-btn { min-height: 42px; }
+
+  .modal-backdrop { padding: 10px; align-items: flex-end; }
+  .modal-card { max-height: calc(100dvh - 20px); padding: 18px 16px; border-radius: 16px; }
+  .pdf-inputs-grid { grid-template-columns: 1fr; }
+  .pdf-name-row input, .search-bar-row input { font-size: 16px; min-height: 42px; }
+  .pdf-actions-row .pdf-btn { flex: 1 1 auto; min-height: 42px; text-align: center; }
+  .stats-summary-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stat-box { padding: 10px 6px; }
+  .stat-box .sb-val { font-size: 1.1rem; }
+  .subj-bar-name { width: 82px; font-size: 0.74rem; }
+  .subj-bar-pct { width: 66px; font-size: 0.7rem; }
+}
+
+@media (max-width: 350px) {
+  .mcq-options-grid { grid-template-columns: 1fr; }
+  .stats-summary-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand" onclick="backToLauncher()">
+    <div class="brand-mark">UP</div>
+    <span>UPSC Quiz</span>
+    <span class="brand-count" id="tab-mcq-cnt">85 Qs</span>
+  </div>
+
+  <div class="topbar-right">
+    <button class="top-nav-btn" onclick="openSearchModal()" title="AI Recall Search (/)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      AI Search
+    </button>
+    <button class="top-nav-btn" onclick="openStatsModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Stats
+    </button>
+    <button class="import-trigger-btn" onclick="openPdfModal()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      Import PDFs
+      <span class="import-badge" id="header-import-badge" style="display:none"></span>
+    </button>
+  </div>
+</header>
+
+<main class="container">
+  <div id="mcq-view">
+    <div class="mcq-launcher" id="mcq-launcher">
+      <div class="launcher-head">
+        <h2>Select a Topic</h2>
+        <p id="mcq-launcher-sub">Select a topic to browse its PDF sources and start a quiz.</p>
+      </div>
+
+      <div class="quick-banks">
+        <div class="bank-card" id="mistakes-bank-card" onclick="startBankQuiz('mistakes')">
+          <div>
+            <div class="bank-title">Mistakes Bank</div>
+            <div class="bank-sub">Auto-collected wrong answers</div>
+          </div>
+          <span class="bank-count mistakes" id="mistakes-cnt">0 Qs</span>
+        </div>
+        <div class="bank-card" id="bookmarks-bank-card" onclick="startBankQuiz('bookmarks')">
+          <div>
+            <div class="bank-title">Bookmarked</div>
+            <div class="bank-sub">Saved questions for revision</div>
+          </div>
+          <span class="bank-count bookmarks" id="bookmarks-cnt">0 Qs</span>
+        </div>
+      </div>
+
+      <div class="mcq-options-grid" id="mcq-cat-grid"></div>
+    </div>
+
+    <!-- Topic -> PDF Sources Page -->
+    <div id="mcq-topic-view">
+      <div class="topic-topbar">
+        <div class="topic-title-wrap">
+          <button class="icon-btn" onclick="backToLauncher()">← Back to Topics</button>
+          <span class="card-tag tag-polity" id="topic-view-badge" style="display:none"></span>
+          <h2 id="topic-view-title">All Topics</h2>
+          <span class="topic-total-pill" id="topic-view-total">0 Qs</span>
+        </div>
+      </div>
+
+      <div class="source-toolbar">
+        <span id="topic-selected-summary">Select one or more PDF sources:</span>
+        <div class="source-toolbar-actions">
+          <button class="icon-btn" onclick="selectAllTopicSources(true)">Select All</button>
+          <button class="icon-btn" onclick="selectAllTopicSources(false)">Clear</button>
+        </div>
+      </div>
+
+      <div class="source-list" id="topic-sources-list"></div>
+
+      <div class="launcher-footer">
+        <div class="num-q-row">
+          <span>Questions:</span>
+          <input type="number" id="num-q-input" value="20" min="1" max="85">
+          <span style="color:var(--muted);font-size:0.78rem;">max <span id="max-q-label">85</span></span>
+        </div>
+        <button class="start-quiz-btn" id="start-quiz-btn" onclick="startTopicQuiz()">Start Quiz</button>
+      </div>
+    </div>
+
+    <!-- Quiz Area -->
+    <div class="mcq-quiz-area" id="mcq-quiz-area">
+      <div class="mcq-header">
+        <div class="mcq-progress-text">Question <strong id="q-cur">1</strong> / <strong id="q-tot">20</strong></div>
+        <div class="mcq-header-right">
+          <div class="mcq-score-live"><span class="s-correct" id="live-correct">+0</span> <span class="s-wrong" id="live-wrong">-0</span></div>
+        </div>
+      </div>
+      <div class="mcq-prog-bar"><div class="mcq-prog-fill" id="mcq-prog-fill" style="width:0%"></div></div>
+
+      <div class="palette-wrap" id="palette-wrap">
+        <div class="palette-head" onclick="document.getElementById('palette-wrap').classList.toggle('collapsed')">
+          <span>Question Palette (click to jump)</span>
+          <div class="palette-legend">
+            <span>● Flagged</span>
+            <span style="color:var(--green)">■ Correct</span>
+            <span style="color:var(--red)">■ Wrong</span>
+          </div>
+        </div>
+        <div class="palette-grid" id="palette-grid"></div>
+      </div>
+
+      <div class="mcq-card">
+        <div class="mcq-qnum">
+          <div class="mcq-qnum-left">
+            <span id="mcq-q-num-label">Q1</span>
+            <span class="card-tag tag-polity" id="mcq-tag-badge">Polity</span>
+          </div>
+          <div class="mcq-qnum-right">
+            <button class="icon-btn" id="flag-btn" onclick="toggleFlagCurrent()">Flag</button>
+            <button class="icon-btn" id="bookmark-btn" onclick="toggleBookmarkCurrent()">☆ Save</button>
+          </div>
+        </div>
+        <div class="mcq-question" id="mcq-q-text"></div>
+        <div class="mcq-options" id="mcq-opts"></div>
+        <div class="mcq-explanation" id="mcq-expl">
+          <div class="explanation-label">Explanation</div>
+          <div id="mcq-expl-text"></div>
+        </div>
+      </div>
+
+      <div class="mcq-actions">
+        <div class="mcq-actions-left">
+          <button class="mcq-btn" onclick="backToLauncher()">Quit</button>
+          <button class="mcq-btn" id="mcq-prev-btn" onclick="mcqPrev()">← Prev</button>
+        </div>
+        <div class="mcq-actions-right">
+          <button class="mcq-btn" id="mcq-skip-btn" onclick="mcqNext(false)">Skip</button>
+          <button class="mcq-btn primary" id="mcq-next-btn" onclick="mcqNext(true)">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div class="mcq-result" id="mcq-result">
+      <div class="result-card">
+        <div class="result-circle">
+          <div class="result-pct" id="res-pct">0%</div>
+          <div class="result-label">Score</div>
+        </div>
+        <div class="result-grade" id="res-grade"></div>
+        <div class="result-stats">
+          <div class="rs-item c"><div class="rs-num" id="res-correct">0</div><div class="rs-lbl">Correct</div></div>
+          <div class="rs-item w"><div class="rs-num" id="res-wrong">0</div><div class="rs-lbl">Wrong</div></div>
+          <div class="rs-item s"><div class="rs-num" id="res-skip">0</div><div class="rs-lbl">Skipped</div></div>
+          <div class="rs-item"><div class="rs-num" id="res-total">0</div><div class="rs-lbl">Total</div></div>
+        </div>
+        <div class="result-actions">
+          <button class="result-btn primary" onclick="retryQuiz()">Retry Same</button>
+          <button class="result-btn" id="retry-wrong-btn" onclick="retryWrong()">Retry Missed</button>
+          <button class="result-btn" onclick="backToLauncher()">Back to Menu</button>
+        </div>
+      </div>
+      <div class="missed-review" id="missed-review"></div>
+    </div>
+  </div>
+</main>
+
+<!-- PDF IMPORT MODAL -->
+<div class="modal-backdrop" id="pdf-modal" onclick="if(event.target===this)closeModal('pdf-modal')">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+    <div class="modal-head">
+      <div class="modal-title" id="pdf-modal-title">Import Questions from PDFs</div>
+      <button class="modal-close" onclick="closeModal('pdf-modal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-sub">
+      Upload a <strong>Questions PDF</strong> and its matching <strong>Solutions &amp; Explanations PDF</strong>. New MCQs are parsed, auto-classified by AI into subjects (or new sections), and added to your quiz.
+    </div>
+    <div class="pdf-inputs-grid">
+      <div class="pdf-file-card" id="q-pdf-card">
+        <label for="q-pdf-input">1. Questions PDF</label>
+        <input type="file" id="q-pdf-input" accept=".pdf,application/pdf" onchange="onPdfFileChange(this,'q-pdf-card')">
+      </div>
+      <div class="pdf-file-card" id="se-pdf-card">
+        <label for="se-pdf-input">2. Solutions &amp; Explanations PDF</label>
+        <input type="file" id="se-pdf-input" accept=".pdf,application/pdf" onchange="onPdfFileChange(this,'se-pdf-card')">
+      </div>
+    </div>
+    <div class="pdf-name-row">
+      <label for="pdf-source-input">PDF / Test Name (optional — defaults to Questions PDF filename)</label>
+      <input type="text" id="pdf-source-input" placeholder="e.g. Vision FLT 6">
+    </div>
+    <div class="pdf-actions-row">
+      <button class="pdf-btn primary" id="pdf-parse-btn" onclick="importFromPdfs()">Parse &amp; Add Questions</button>
+      <button class="pdf-btn danger" id="pdf-clear-btn" onclick="clearImportedMcqs()" style="display:none">Clear All Imported</button>
+    </div>
+    <div id="modal-pdf-list" style="margin-top:14px;display:grid;gap:8px;"></div>
+    <div class="pdf-status" id="pdf-status"></div>
+  </div>
+</div>
+
+<!-- AI SEARCH MODAL -->
+<div class="modal-backdrop" id="search-modal" onclick="if(event.target===this)closeModal('search-modal')">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div class="modal-title">AI Recall Search</div>
+      <button class="modal-close" onclick="closeModal('search-modal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-sub">
+      Type whatever you remember — no exact words needed (e.g. <em>"missile tested from Odisha"</em> or <em>"Venezuela oil doctrine"</em>).
+    </div>
+    <div class="search-bar-row">
+      <input type="text" id="ai-search-input" placeholder="Describe what you recall..." onkeydown="if(event.key==='Enter')runAiSearch()">
+      <button class="pdf-btn primary" id="ai-search-btn" onclick="runAiSearch()">Search</button>
+    </div>
+    <div class="pdf-status" id="search-status"></div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<!-- STATS & HISTORY MODAL -->
+<div class="modal-backdrop" id="stats-modal" onclick="if(event.target===this)closeModal('stats-modal')">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div class="modal-title">Attempt History &amp; Subject Accuracy</div>
+      <button class="modal-close" onclick="closeModal('stats-modal')" aria-label="Close">✕</button>
+    </div>
+    <div id="stats-modal-body"></div>
+  </div>
+</div>
+
+<script>
+
+/* ════════════════════════════════════════
+   MCQ DATA  (75 questions)
+════════════════════════════════════════ */
+const mcqs = [
+  // ── POLITY (10) ──
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'In India, Delimitation Commissions have been constituted how many times, and in which years?',
+   opts:['Three times – 1952, 1963, 1973','Four times – 1952, 1963, 1973, 2002','Four times – 1952, 1973, 2002, 2022','Five times – 1952, 1963, 1973, 2002, 2022'],
+   ans:1,expl:'Delimitation Commissions have been constituted 4 times: 1952, 1963, 1973, and 2002. The J&K Delimitation Commission (2022) was a separate exercise under the Delimitation Commission Act, 2002 and J&K Reorganization Act, 2019.'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'Under the Prevention of Corruption Act 1988, the minimum prison term for a public servant convicted of bribery is:',
+   opts:['1 year','2 years','3 years','5 years'],
+   ans:2,expl:'Under PCA 1988, bribery of a public servant carries a minimum sentence of 3 years and maximum of 7 years. Habitual offenders face 5-10 years.'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'The BIS drinking water standard (IS-10500) specifies the permissible limit of Arsenic in drinking water as:',
+   opts:['0.01 mg/l','0.05 mg/l','0.1 mg/l','0.5 mg/l'],
+   ans:1,expl:'BIS IS-10500-2012 specifies arsenic should not exceed 0.05 mg/l in drinking water. Other key limits: Fluoride >1.5 mg/l, TDS >2000 mg/l, Iron >0.3 mg/l.'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'The 16th Census of India (2027) will be the first census to include nationwide enumeration of caste for all communities. When was the last such nationwide caste census conducted in India?',
+   opts:['1901','1921','1931','1951'],
+   ans:2,expl:'The last nationwide caste enumeration (for all communities beyond SC/ST) was conducted in 1931 during the British era. Census 2027 will be the first such exercise in independent India.'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'PRAGATI (Pro-Active Governance and Timely Implementation) was launched in which year?',
+   opts:['2013','2014','2015','2016'],
+   ans:2,expl:'PRAGATI was launched in 2015 as a multi-modal platform for technology-enabled governance. It is chaired by the Prime Minister and has achieved ~94% resolution of issues identified.'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'The Supreme Court in Centre for Public Interest Litigation v. UOI, 2026 delivered a split verdict on which section of the Prevention of Corruption Act, 1988?',
+   opts:['Section 7','Section 13','Section 17A','Section 19'],
+   ans:2,expl:'Section 17A (inserted by 2018 Amendment) mandates prior government sanction before investigation of a public servant. The 2026 split verdict saw Justice Viswanathan uphold it (with Lokpal condition) while Justice BV Nagarathna struck it down for violating Article 14.'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'Which Constitutional article prohibits the State from conferring any titles (except military and academic distinctions)?',
+   opts:['Article 14','Article 17','Article 18(1)','Article 19'],
+   ans:2,expl:'Article 18(1) prohibits the State from conferring any title except military and academic distinctions. This is why Padma Awards do not amount to titles and cannot be used as prefix/suffix (Balaji Raghavan v. UoI, 1996).'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'The PANKHUDI Portal, launched by the Ministry of Women and Child Development, is primarily a:',
+   opts:['Grievance redressal portal for women','Integrated CSR and partnership facilitation single-window digital platform','Digital census enumeration tool','Child adoption tracking system'],
+   ans:1,expl:'PANKHUDI is an integrated CSR and partnership facilitation single-window digital platform that brings together individuals, NRIs, NGOs, corporates, and government agencies for nutrition, health, ECCE, and child welfare.'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'The J&K Delimitation Commission (2022) reorganized J&K into how many Assembly Constituencies?',
+   opts:['83','87','90','95'],
+   ans:2,expl:'The J&K Delimitation Commission (2022) reorganized J&K into 90 Assembly Constituencies — 43 in Jammu and 47 in Kashmir — plus 5 Parliamentary Constituencies.'},
+  {tag:'polity',tagLabel:'🏛 Polity',
+   q:'National Sports Governance (NSB) Rules 2026 specify that the General Body of national sports bodies must have at least how many Sportspersons of Outstanding Merit (SOMs), with what gender composition?',
+   opts:['2 SOMs, no gender requirement','4 SOMs, at least 25% women','4 SOMs, at least 50% women','6 SOMs, at least 33% women'],
+   ans:2,expl:'Under National Sports Governance Rules 2026, each national sports body must have at least 4 Sportspersons of Outstanding Merit (SOMs) — not less than 25 years in age — in the General Body, with 50% being women.'},
+
+  // ── IR (12) ──
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'The Responsible Nations Index (RNI), recently in news, ranked India at:',
+   opts:['8th globally','16th globally','22nd globally','31st globally'],
+   ans:1,expl:'India ranked 16th in the Responsible Nations Index, making it the highest-ranked country among major Asian nations (excluding Singapore, which ranked 1st). USA ranked 66th and China 68th.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'The India-EU FTA (January 2026) was announced at which India-EU Summit?',
+   opts:['14th India-EU Summit','15th India-EU Summit','16th India-EU Summit','17th India-EU Summit'],
+   ans:2,expl:'The India-EU FTA was announced at the 16th India-EU Summit, held in India, making EU India\'s 22nd FTA partner. Negotiations had begun in 2007, suspended in 2013, and relaunched in 2022.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'Venezuela holds approximately what percentage of global crude oil reserves?',
+   opts:['9%','13%','17%','22%'],
+   ans:2,expl:'Venezuela holds approximately 17% of global crude oil reserves (mostly in the Orinoco Belt), making it the country with the world\'s largest known crude reserves. This is one of the key reasons cited for the US strikes.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'The GIUK Gap, strategically significant in context of the Greenland dispute, stands for:',
+   opts:['Gulf-Iceland-UK Gap','Greenland-Iceland-UK Gap','Greenland-Iceland-US Gap','Great Britain-Iceland-UK Gap'],
+   ans:1,expl:'GIUK Gap = Greenland-Iceland-United Kingdom — a heavily contested maritime corridor crucial for monitoring submarine activities in the northern Atlantic Ocean. Greenland\'s location within this gap makes it strategically vital.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'UNESCO was exited by the USA for the third time in January 2026. The previous two exits were in:',
+   opts:['1976 and 2003','1984 and 2017','1990 and 2010','1984 and 2003'],
+   ans:1,expl:'The USA has exited UNESCO three times: 1984 (Reagan era), 2017 (Trump era), and January 2026 (3rd exit). The stated reason in 2026 was UNESCO supporting "woke, divisive cultural causes" and perceived anti-Israel bias.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'The Indo-Pacific Oceans Initiative (IPOI) was launched by India at which forum in which year?',
+   opts:['ASEAN Summit 2018','East Asia Summit 2019','G20 Summit 2020','Quad Summit 2021'],
+   ans:1,expl:'IPOI was launched by India at the East Asia Summit 2019 held in Bangkok, Thailand. It is a non-treaty-based voluntary arrangement with 7 pillars and builds upon India\'s SAGAR initiative (2015).'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'Pax Silica, recently in news, is an initiative led by which country?',
+   opts:['United Kingdom','United States','Japan','European Union'],
+   ans:1,expl:'Pax Silica is a US-led initiative to build a secure, resilient, innovation-driven technology ecosystem. It covers semiconductors, AI infrastructure, critical minerals, advanced manufacturing. India joined and signed the "India-US AI Opportunity Partnership."'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'The Weimar Triangle is an alliance of which three countries, formed in which year?',
+   opts:['France, Germany, Poland – 1991','Germany, Poland, Czech Republic – 1993','France, Germany, Netherlands – 1989','France, Poland, Belgium – 1991'],
+   ans:0,expl:'The Weimar Triangle is a regional alliance of France, Germany, and Poland, set up in 1991 in the German city of Weimar. Initially formed for German-Polish reconciliation, it now promotes European integration and security cooperation.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'India-UAE agreed to double bilateral trade to what target by 2032?',
+   opts:['USD 100 billion','USD 150 billion','USD 200 billion','USD 250 billion'],
+   ans:2,expl:'During the UAE President\'s visit to India, both countries agreed to double bilateral trade to over USD 200 billion by 2032 through initiatives like Bharat Mart, Virtual Trade Corridor, and Bharat-Africa Setu.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'Shaksgam Valley was illegally ceded by Pakistan to China under which agreement and in which year?',
+   opts:['Simla Agreement, 1972','Tashkent Declaration, 1966','China-Pakistan Boundary Agreement, 1963','Lahore Agreement, 1999'],
+   ans:2,expl:'Shaksgam Valley (Trans-Karakoram Tract) was unlawfully ceded by Pakistan to China under the 1963 China-Pakistan Boundary Agreement. India considers it an integral part of its territory and has formally objected to China\'s infrastructure projects there.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'The Global Risk Report 2026 (WEF) identified which as the most significant immediate global risk?',
+   opts:['Extreme weather events','Cyber insecurity','Geoeconomic confrontation','Biodiversity loss'],
+   ans:2,expl:'The Global Risk Report 2026 (WEF) identified geoeconomic confrontation as the most significant global risk for 2026. In the long term (to 2036), extreme weather and biodiversity loss top the list.'},
+  {tag:'ir',tagLabel:'🌍 IR',
+   q:'India-UK CETA (Comprehensive Economic and Trade Agreement), signed in July 2025, sets a bilateral trade target of:',
+   opts:['USD 75 billion by 2028','USD 100 billion by 2030','USD 112 billion by 2030','USD 150 billion by 2035'],
+   ans:2,expl:'The India-UK CETA signed in July 2025 grants duty-free access to 99% of Indian exports and aims to double bilateral trade to USD 112 billion by 2030.'},
+
+  // ── ECONOMY (14) ──
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'In India\'s CPI 2024 revision, the weight of Food and Beverages has been changed from the 2012 base to:',
+   opts:['39.06%','36.75%','41.80%','43.29%'],
+   ans:1,expl:'In the revised CPI 2024, the weight of Food & Beverages has been reduced from 45.86% (CPI 2012) to 36.75%, reflecting changes in household consumption patterns since 2012.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'The Hybrid Annuity Model (HAM) in Public-Private Partnerships divides costs in what ratio between the government and private developer?',
+   opts:['30% Government – 70% Private','40% Government – 60% Private','50% Government – 50% Private','60% Government – 40% Private'],
+   ans:1,expl:'The Hybrid Annuity Model (HAM) combines EPC and BOT-Annuity: the Government releases 40% of total project cost while the remaining 60% is arranged by the private developer.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'According to RBI\'s 2024-25 report, India\'s Gross NPA ratio has reached a multi-decade low of approximately:',
+   opts:['3.2%','2.7%','2.1%','1.8%'],
+   ans:2,expl:'India\'s GNPA ratio dropped to 2.1% by late 2025, a multi-decade low, compared to its peak of 11.18% in 2018. The NNPA ratio also declined to 0.5% at end of March 2025.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'Which pillar carries the highest weightage (40%) in the Export Preparedness Index (EPI) 2024?',
+   opts:['Export Infrastructure','Export Performance','Business Ecosystem','Policy & Governance'],
+   ans:2,expl:'In EPI 2024, the Business Ecosystem pillar carries the highest weightage at 40%, covering industrial clusters, SEZs, and innovation hubs. The remaining three pillars (Export Infrastructure, Policy & Governance, Export Performance) each carry 20%.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'Startup India was launched on January 16, 2016. As per the scheme, a startup can be defined as one that has been in existence for up to:',
+   opts:['5 years','7 years','10 years','15 years'],
+   ans:2,expl:'A startup must have been in existence for up to 10 years from incorporation, with a turnover not exceeding ₹200 crore. Deep Tech Startups have an extended limit of 20 years and ₹300 crore turnover.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'The Gig workforce in India is expected to expand to how many workers by 2029-30, as per NITI Aayog?',
+   opts:['1.5 crore','1.8 crore','2.35 crore','3.0 crore'],
+   ans:2,expl:'As per NITI Aayog, the gig workforce is expected to expand to 2.35 crore workers by 2029-30. It grew from 77 lakh (FY21) to 120 lakh (FY25) — a 55% increase.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'The Viability Gap Funding (VGF) scheme provides up to what percentage of Capex as grant for social sector PPP projects?',
+   opts:['40%','60%','80%','100%'],
+   ans:2,expl:'VGF provides up to 40% of Capex for economically desirable but commercially unviable projects in the economic sector. For social sector projects, it can go up to 80% of Capex plus 50% of operational expenditure for 5 years.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'India became the world\'s largest rice producer in 2024-25, surpassing China, with approximately how many Million Tonnes production?',
+   opts:['125 MT','135 MT','150 MT','165 MT'],
+   ans:2,expl:'India became the world\'s largest rice producer with approximately 150 Million Tonnes (MT) in 2024-25, surpassing China. India is also the world\'s largest rice exporter, exporting 20.1 MMT in 2024-25.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'The RBI-Integrated Ombudsman Scheme (RB-IOS) 2026 will come into effect from:',
+   opts:['January 1, 2026','April 1, 2026','July 1, 2026','October 1, 2026'],
+   ans:2,expl:'RB-IOS 2026 will come into effect from July 1, 2026. Key features: no limit on dispute amount; compensation up to ₹30 lakh; Centralised Receipt and Processing Centre (CRPC) to be established; 30-day appeal window.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'Coking Coal was recently included in which part of the First Schedule of MMDR Act, classifying it as a critical/strategic mineral?',
+   opts:['Part A','Part B','Part C','Part D'],
+   ans:3,expl:'Coking Coal was included in Part D of the First Schedule of the MMDR Act, which lists Critical and Strategic Minerals. Currently, ~95% of coking coal for India\'s steel sector is imported.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'India\'s States\' Own Tax Revenue (SOTR) constitutes approximately what percentage of total revenue receipts (2014-24, CAG data)?',
+   opts:['28%','38%','47%','55%'],
+   ans:2,expl:'As per the CAG State Finances report (2023-24), States\' Own Tax Revenue (SOTR) is the largest component at ~47% of revenue receipts. Union Tax share is 28%, Grants 17%, and Non-Tax Revenue 8%.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'The Fund of Funds for Startups (FFS), managed by SIDBI, has a corpus of:',
+   opts:['₹5,000 crore','₹7,500 crore','₹10,000 crore','₹15,000 crore'],
+   ans:2,expl:'The Fund of Funds for Startups (FFS) is managed by SIDBI with a corpus of ₹10,000 crore. It invests in SEBI-registered Alternative Investment Funds (AIFs) which in turn invest in startups to expand domestic risk capital.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'The new CPI 2024 uses which formula for compilation?',
+   opts:['Paasche\'s Index Formula','Fisher\'s Index Formula','Laspeyre\'s Index Formula','Marshall-Edgeworth Formula'],
+   ans:2,expl:'CPI 2024 uses Laspeyre\'s Index Formula, which is based on three elements: Base Year Price, Base Year Weights (from HCES 2023-24 using Mixed Modified Reference Period), and Current Month\'s Price.'},
+  {tag:'eco',tagLabel:'📈 Economy',
+   q:'The World Bank\'s New Country Partnership Framework (NCPF) for India 2026-2031 provides how much financing?',
+   opts:['$4-6 billion','$6-8 billion','$8-10 billion','$10-12 billion'],
+   ans:2,expl:'The NCPF 2026-2031 was signed between India and the World Bank for $8-10 billion, focusing on four outcomes: boosting rural prosperity, supporting urban transformation, investing in people, and strengthening energy security and climate resilience.'},
+
+  // ── SECURITY (8) ──
+  {tag:'sec',tagLabel:'🛡 Security',
+   q:'India\'s domestic defence production reached a record high of approximately how much in FY 2024-25?',
+   opts:['₹75,000 crore','₹1.05 lakh crore','₹1.51 lakh crore','₹2.0 lakh crore'],
+   ans:2,expl:'India\'s domestic defence production grew from ₹46,425 crore (2014) to approximately ₹1.51 lakh crore in FY2025. DPSUs (Defence Public Sector Undertakings) contribute about 77% of total output.'},
+  {tag:'sec',tagLabel:'🛡 Security',
+   q:'India is the ___ country in the world to demonstrate flight testing of a Scramjet engine:',
+   opts:['2nd','3rd','4th','5th'],
+   ans:2,expl:'India is the 4th country to demonstrate flight testing of a Scramjet engine, after the United States, Russia, and China. DRDO\'s DRDL successfully ground-tested a full-scale actively cooled long-duration scramjet.'},
+  {tag:'sec',tagLabel:'🛡 Security',
+   q:'The Long Range Anti-Ship Hypersonic Missile (LR-AShM) has an approximate range of:',
+   opts:['500 km','800 km','1,000 km','1,500 km'],
+   ans:3,expl:'LR-AShM (India\'s first long-range hypersonic glide missile) has a range of approximately 1,500 km. It achieves peak speeds of Mach 10 and maintains an average of Mach 5 via skipping manoeuvres.'},
+  {tag:'sec',tagLabel:'🛡 Security',
+   q:'The National Quantum Mission (NQM) has a budget outlay of approximately how much over 2023-24 to 2030-31?',
+   opts:['₹2,000 crore','₹4,000 crore','₹6,000 crore','₹10,000 crore'],
+   ans:2,expl:'The National Quantum Mission (NQM) has a budget outlay of approximately ₹6,000 crore from 2023-24 to 2030-31. The Military Quantum Mission Policy Framework is aligned with NQM for civil-military fusion.'},
+  {tag:'sec',tagLabel:'🛡 Security',
+   q:'The Pralay Missile has a range of:',
+   opts:['50 to 200 km','100 to 350 km','150 to 500 km','300 to 700 km'],
+   ans:2,expl:'Pralay is an indigenous short-range surface-to-surface quasi-ballistic missile with a range of 150 to 500 km. It was recently tested from the Odisha coast.'},
+  {tag:'sec',tagLabel:'🛡 Security',
+   q:'Suryastra, India\'s first Made-in-India universal multi-calibre rocket launcher, was procured in collaboration with which country?',
+   opts:['France','Russia','USA','Israel'],
+   ans:3,expl:'Suryastra was developed by NIBE Limited in collaboration with Israel. It is capable of precision surface-to-surface strikes at ranges up to 300 km with accuracy of less than 5 metres.'},
+  {tag:'sec',tagLabel:'🛡 Security',
+   q:'India\'s defence exports grew from ₹686 crore (2013-14) to approximately how much in 2024-25?',
+   opts:['₹12,000 crore','₹18,500 crore','₹23,622 crore','₹30,000 crore'],
+   ans:2,expl:'India\'s defence exports grew from ₹686 crore in 2013-14 to ₹23,622 crore in 2024-25 — approximately a 34-fold increase. The top export destinations include USA, France, and Armenia.'},
+  {tag:'sec',tagLabel:'🛡 Security',
+   q:'The C-295 transport aircraft being manufactured in India is a collaborative project between:',
+   opts:['HAL and Boeing, Bengaluru','DRDO and Airbus, Hyderabad','Airbus and Tata, Vadodara','HAL and Dassault, Pune'],
+   ans:2,expl:'The C-295 is being manufactured at the Airbus-Tata Final Assembly Line in Vadodara. It is a medium-range, twin-engine turboprop tactical transport aircraft with a flight endurance of up to 11 hours. India\'s first Made-in-India C-295 will be rolled out before September 2026.'},
+
+  // ── ENVIRONMENT (14) ──
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'The Solid Waste Management Rules 2026 are notified under which act and will come into full effect from:',
+   opts:['Wildlife Protection Act 1972; January 1, 2026','Environment (Protection) Act 1986; April 1, 2026','Water Act 1974; July 1, 2026','Air Act 1981; April 1, 2026'],
+   ans:1,expl:'SWM Rules 2026 are notified under the Environment (Protection) Act, 1986 and will come into full effect from April 1, 2026. They supersede the SWM Rules 2016.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'The BBNJ Agreement (UN High Seas Treaty) is the ___ implementing agreement to UNCLOS:',
+   opts:['First','Second','Third','Fourth'],
+   ans:2,expl:'The BBNJ Agreement is the third implementing agreement to UNCLOS, after the 1994 Part XI Implementation Agreement and the 1995 UN Fish Stocks Agreement.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'The National GLOF Risk Mitigation Project (NGRMP) covers which four states?',
+   opts:['Arunachal Pradesh, Himachal Pradesh, Sikkim, Uttarakhand','Jammu & Kashmir, Himachal Pradesh, Uttarakhand, Assam','Arunachal Pradesh, Sikkim, Assam, Meghalaya','Himachal Pradesh, Uttarakhand, Sikkim, West Bengal'],
+   ans:0,expl:'NGRMP targets 4 states: Arunachal Pradesh, Himachal Pradesh, Sikkim, and Uttarakhand — the most GLOF-vulnerable states in the Indian Himalayas.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'India\'s total Ramsar Wetland Sites after the two new additions in January 2026 stands at:',
+   opts:['82','91','98','104'],
+   ans:2,expl:'After the addition of Patna Bird Sanctuary (Etah, UP) and Chhari-Dhand Wetland (Kutch, Gujarat), India\'s total Ramsar sites reached 98.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'Which category of industries has been recently classified as Essential Environmental Services under the "Blue Category" by CPCB?',
+   opts:['Thermal Power Plants','Common Effluent Treatment Plants (CETPs)','Cement Plants','Petrochemical units'],
+   ans:1,expl:'CPCB classified Common Effluent Treatment Plants (CETPs) as Essential Environmental Services under the Blue Category of Industries. Blue Category includes STPs, Waste-to-Energy plants, biomining, and composting units.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'Kaziranga National Park received UNESCO World Heritage Site status in which year?',
+   opts:['1978','1982','1985','1988'],
+   ans:2,expl:'Kaziranga National Park in Assam received UNESCO World Heritage Site status in 1985. It is also a National Park, Tiger Reserve, and Important Bird Area (IBA), housing the largest population of Indian one-horned rhinoceros.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'The Carbon Border Adjustment Mechanism (CBAM) moved from transitional to full enforcement in which month and year?',
+   opts:['January 2025','October 2025','January 2026','April 2026'],
+   ans:2,expl:'CBAM moved from its transitional phase (since 2023) to full enforcement on January 1, 2026. It is the world\'s first carbon tax on imports of carbon-intensive goods including steel, aluminium, cement, fertilisers, hydrogen, and electricity.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'According to IRENA+ILO report, which Indian state leads in solar PV module manufacturing with 42% of national capacity?',
+   opts:['Tamil Nadu','Rajasthan','Gujarat','Maharashtra'],
+   ans:2,expl:'Gujarat leads India\'s solar PV module manufacturing with 42% of national capacity, followed by Tamil Nadu (11%). India holds 4.8% share of global PV module manufacturing and has 1.3 million RE jobs (2nd in solar PV employment globally after China).'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'Mycorrhizal Networks, recently in news, are known by which popular name?',
+   opts:['Green Grid','Blue Carbon Network','Wood Wide Web','Root Internet'],
+   ans:2,expl:'Mycorrhizal Networks are popularly called the "Wood Wide Web" — underground fungal networks connecting plant roots through hyphae. They draw down approximately 13 billion tons of CO2 into soil systems every year.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'India became the first country in the world to commercially produce which sustainable road material?',
+   opts:['Geo-polymer concrete','Bio-bitumen','Carbon-fibre asphalt','Recycled plastic bitumen'],
+   ans:1,expl:'India became the first country in the world to commercially produce bio-bitumen for road construction. Bio-bitumen is made from agricultural waste, lignin, bio-char, and bio-oil — a sustainable alternative to petroleum-based bitumen.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'The Bactrian Camel, which appeared at the 2026 Republic Day Parade, is found in India in which region?',
+   opts:['Rann of Kutch, Gujarat','Thar Desert, Rajasthan','Nubra Valley, Ladakh','Great Rann, Gujarat'],
+   ans:2,expl:'About 300-400 Bactrian Camels exist in India, all in the Nubra Valley region of Ladakh. The Wild Bactrian Camel (Camelus ferus) is classified as Endangered by IUCN.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'The Arctic Report Card 2025, released by NOAA, described a phenomenon called "Rusting of Rivers" caused by:',
+   opts:['Industrial discharge into Arctic rivers','Algal blooms due to warming','Iron release from thawing permafrost soils','Acid rain from increased GHG emissions'],
+   ans:2,expl:'The Arctic Report Card 2025 described "Rusting of Rivers" — surface waters have changed from clear to orange in over 200 Arctic Alaska watersheds due to iron release from thawing permafrost soils, impacting fish and local water supplies.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'The Global Ocean Heat Content in 2025 was the highest on record, with oceans absorbing how much additional heat?',
+   opts:['15 zettajoules','19 zettajoules','23 zettajoules','28 zettajoules'],
+   ans:2,expl:'In 2025, oceans absorbed an additional 23 zettajoules (ZJ) of heat — the highest ever recorded since the 1960s. Oceans absorb approximately 90% of the excess heat trapped by greenhouse gases.'},
+  {tag:'env',tagLabel:'🌿 Environment',
+   q:'The Chhari-Dhand Wetland, recently added as a Ramsar site, is located in which district of Gujarat?',
+   opts:['Ahmedabad','Rajkot','Kutch','Patan'],
+   ans:2,expl:'Chhari-Dhand Wetland is located on the edge of the arid Banni grasslands and marshy salt flats of the Rann of Kutch in Kutch district, Gujarat. "Chhari" means salty and "Dhand" means shallow wetlands in the Kutchi language.'},
+
+  // ── SOCIAL (6) ──
+  {tag:'soc',tagLabel:'👥 Social',
+   q:'The Viksit Bharat Shiksha Adhishthan (VBSA) Bill 2025 proposes to repeal all EXCEPT which of the following acts?',
+   opts:['UGC Act 1956','AICTE Act 1987','NCTE Act 1993','Medical Council of India Act 1956'],
+   ans:3,expl:'VBSA Bill proposes to repeal UGC Act 1956, AICTE Act 1987, and NCTE Act 1993. Legal and medical education are exempted from the bill\'s purview and will continue to be regulated under separate acts.'},
+  {tag:'soc',tagLabel:'👥 Social',
+   q:'According to the Supreme Court ruling (2026), menstrual health in schools is integral to which fundamental right?',
+   opts:['Right to Equality (Article 14)','Right to Life (Article 21)','Right to Education (Article 21A)','Right against Discrimination (Article 15)'],
+   ans:1,expl:'The Supreme Court declared that menstrual health in schools is integral to the Right to Life under Article 21. It also linked it to Article 14 (Right to Equality) and Article 21A (Right to Education), directing pan-India implementation of the MH Policy for Girls.'},
+  {tag:'soc',tagLabel:'👥 Social',
+   q:'National Youth Day in India (January 12) marks the birth anniversary of which personality?',
+   opts:['Mahatma Gandhi','Jawaharlal Nehru','Subhas Chandra Bose','Swami Vivekananda'],
+   ans:3,expl:'National Youth Day (January 12) marks the birth anniversary of Swami Vivekananda. The Viksit Bharat Young Leaders Dialogue (VBYLD) 2026 was also held on this day.'},
+  {tag:'soc',tagLabel:'👥 Social',
+   q:'China\'s population declined for the 4th consecutive year. What was the total number of births in China in 2025?',
+   opts:['6.5 million','7.92 million','9.0 million','10.2 million'],
+   ans:1,expl:'China\'s total number of births dropped to 7.92 million in 2025, and its population dropped by 3.39 million to 1.405 billion — the 4th consecutive year of population decline, illustrating what demographers call "Demographic Winter."'},
+  {tag:'soc',tagLabel:'👥 Social',
+   q:'India\'s "Orange Economy" contributes approximately how much in exports?',
+   opts:['USD 5 billion','USD 8 billion','USD 11 billion','USD 15 billion'],
+   ans:2,expl:'India\'s creative industries (Orange Economy) contributes USD 11 billion in exports and 8% in employment. It is increasingly being driven by India\'s youth, with notable examples like Sindhuja Rajamaran — the youngest CEO in the world (Guinness World Record).'},
+  {tag:'soc',tagLabel:'👥 Social',
+   q:'The replacement rate of Total Fertility Rate (TFR) below which a country enters "Demographic Winter" is:',
+   opts:['1.8','2.0','2.1','2.5'],
+   ans:2,expl:'The replacement level of fertility (TFR) is 2.1 — meaning, on average, each woman must have 2.1 children for a population to remain stable. A TFR below this indicates demographic winter, with potential long-term population decline.'},
+
+  // ── SCI-TECH (6) ──
+  {tag:'sci',tagLabel:'🔬 Sci&Tech',
+   q:'What is the approximate composition of the universe — normal matter, dark matter, dark energy?',
+   opts:['15%, 25%, 60%','5%, 27%, 68%','10%, 30%, 60%','7%, 23%, 70%'],
+   ans:1,expl:'The universe is composed of approximately 5% normal/visible matter, 27% dark matter, and 68% dark energy. Dark matter does not emit, absorb, or reflect light but is inferred from gravitational effects.'},
+  {tag:'sci',tagLabel:'🔬 Sci&Tech',
+   q:'The Fourth Industrial Revolution (IR 4.0) concept was coined by whom and in which year?',
+   opts:['Yuval Harari, 2015','Klaus Schwab (WEF founder), 2016','Bill Gates, 2014','Elon Musk, 2017'],
+   ans:1,expl:'The Fourth Industrial Revolution was coined by Klaus Schwab, founder of the World Economic Forum (WEF), in 2016. It describes the convergence of digital, physical, and biological technologies (AI, robotics, IoT, quantum computing).'},
+  {tag:'sci',tagLabel:'🔬 Sci&Tech',
+   q:'Nipah Virus has a natural reservoir in which animal?',
+   opts:['Rats','Bats (fruit bats/flying foxes)','Pigs','Pangolins'],
+   ans:1,expl:'Nipah Virus is a zoonotic virus whose natural reservoir is fruit bats (flying foxes). It can spread from bats to pigs to humans, or through contaminated date palm sap. First identified in 1999 in Malaysia and Singapore.'},
+  {tag:'sci',tagLabel:'🔬 Sci&Tech',
+   q:'The Battery Pack Aadhaar Number (BPAN) system applies to which categories of batteries?',
+   opts:['All batteries including mobile phone batteries','EV batteries and industrial batteries >2kWh only','Only EV batteries','Only industrial batteries >5kWh'],
+   ans:1,expl:'BPAN applies to Electric Vehicle Batteries and Industrial Batteries with capacity greater than 2kWh. It is an indigenous digital identification and data storage system for end-to-end battery traceability throughout their lifecycle.'},
+  {tag:'sci',tagLabel:'🔬 Sci&Tech',
+   q:'PSLV-C62 (64th PSLV flight) encountered an anomaly in which stage?',
+   opts:['1st Stage','2nd Stage','3rd Stage','4th Stage'],
+   ans:2,expl:'PSLV-C62/EOS-N1 Mission (64th PSLV flight, 9th NSIL dedicated commercial mission) encountered an anomaly during the 3rd stage. The 3rd stage of PSLV is a solid rocket motor.'},
+  {tag:'sci',tagLabel:'🔬 Sci&Tech',
+   q:'The Mpemba Effect refers to which phenomenon?',
+   opts:['Cold water conducts electricity faster than hot water','Hotter substances can freeze faster than colder ones under certain conditions','Ice melts faster at high pressure','Boiling point decreases at higher altitudes'],
+   ans:1,expl:'The Mpemba Effect is a paradox suggesting that hotter substances can freeze faster than colder ones under certain conditions. Indian scientists developed the first supercomputer-powered simulation to capture this effect.'},
+
+  // ── CULTURE (6) ──
+  {tag:'cul',tagLabel:'🎭 Culture',
+   q:'Somnath Temple is revered as which number among the 12 Aadi Jyotirlingas of Lord Shiva?',
+   opts:['First','Fourth','Sixth','Twelfth'],
+   ans:0,expl:'Somnath Temple is revered as the first among the 12 Aadi Jyotirlingas of Lord Shiva. Located at Prabhas Patan near Veraval, Gujarat, at the Triveni Sangam of Kapila, Hiran, and Sarasvati rivers.'},
+  {tag:'cul',tagLabel:'🎭 Culture',
+   q:'Somnath Temple\'s present architecture follows which style?',
+   opts:['Nagara style','Dravidian style','Maru-Gurjara (Chalukya) style','Vesara style'],
+   ans:2,expl:'The present Somnath Temple is built in the Maru-Gurjara (Chalukya/Solanki) style. The reconstruction was initiated by Sardar Vallabhbhai Patel in 1947, and the Pran Pratistha was performed by President Rajendra Prasad on May 11, 1951.'},
+  {tag:'cul',tagLabel:'🎭 Culture',
+   q:'The gallantry award hierarchy in India — the highest wartime military decoration is:',
+   opts:['Ashoka Chakra','Mahavir Chakra','Param Vir Chakra','Kirti Chakra'],
+   ans:2,expl:'Param Vir Chakra (PVC) is the highest military decoration for most conspicuous bravery. The precedence order is: PVC > Ashoka Chakra > Mahavir Chakra > Kirti Chakra > Vir Chakra > Shaurya Chakra.'},
+  {tag:'cul',tagLabel:'🎭 Culture',
+   q:'Bagurumba is the traditional folk dance of which community in Assam?',
+   opts:['Mising community','Karbi community','Bodo community','Rabha community'],
+   ans:2,expl:'Bagurumba is the traditional folk dance of the Bodo community of Assam. It is inspired by nature (blooming flowers), traditionally performed by young Bodo women in circles/lines, and is associated with the Bwisagu festival (Bodo New Year).'},
+  {tag:'cul',tagLabel:'🎭 Culture',
+   q:'Zehanpora site (Baramulla, Kashmir) contains stupas that belong to which period?',
+   opts:['Mauryan period (3rd century BCE)','Gupta period (4th-6th century CE)','Kushan period (1st-3rd century CE)','Medieval period (12th-14th century CE)'],
+   ans:2,expl:'The Zehanpora site contains stupa structures belonging to the Kushan period (1st-3rd century CE). Located along the ancient Silk Route to Kandahar, it demonstrates Kashmir\'s rich Gandhara Buddhist heritage.'},
+  {tag:'cul',tagLabel:'🎭 Culture',
+   q:'The Padma Awards are announced twice — but which two occasions?',
+   opts:['National Youth Day and Independence Day','Republic Day and Independence Day','Gandhi Jayanti and Republic Day','Diwali and Republic Day'],
+   ans:1,expl:'Padma Awards are announced on the occasion of Republic Day (January 26). They are conferred by the President and have been awarded annually (with interruptions in 1978, 1979, and 1993-1997).'},
+
+  // ── ETHICS (3) ──
+  {tag:'eth',tagLabel:'⚖ Ethics',
+   q:'The EU Artificial Intelligence Act (2024) is significant as:',
+   opts:['The world\'s first comprehensive AI law, categorizing AI by risk level','The first law to ban all generative AI','The first law creating an international AI court','A voluntary AI ethics charter for tech companies'],
+   ans:0,expl:'The EU AI Act 2024 is the world\'s first comprehensive AI law. It categorizes AI systems by risk (unacceptable/high/limited/minimal), prohibits unacceptable risk AI practices such as subliminal manipulation, and requires high-risk AI systems to be transparent and accountable.'},
+  {tag:'eth',tagLabel:'⚖ Ethics',
+   q:'Under the IT (Intermediary Guidelines and Digital Media Ethics Code) Rules 2021, non-compliance by social media platforms can lead to:',
+   opts:['Criminal prosecution of users','Loss of safe harbour protection under Section 79 of IT Act','Mandatory shutdown of the platform','Automatic government takeover'],
+   ans:1,expl:'Non-compliance with IT Rules 2021 can lead to loss of safe harbour protection under Section 79 of the IT Act, which currently shields social platforms from liability for user posts. This incentivizes platforms to exercise due diligence.'},
+  {tag:'eth',tagLabel:'⚖ Ethics',
+   q:'In the context of AI ethics on social media, "Surveillance Capitalism" refers to:',
+   opts:['Government surveillance of social media users','Harvesting detailed personal data under the guise of personalizing experience for commercial profit','Using AI to detect and report criminal activity','AI-based monitoring of financial transactions'],
+   ans:1,expl:'Surveillance Capitalism (coined by Shoshana Zuboff) refers to social media companies harvesting detailed personal data about users\' behaviours, preferences, and personal traits under the guise of personalizing experience — treating human experience as raw material for commercial profit.'},
+
+  // ── SCHEMES (6) ──
+  {tag:'sch',tagLabel:'📋 Schemes',
+   q:'Atal Pension Yojana (APY) provides a guaranteed monthly pension ranging from:',
+   opts:['₹500 to ₹3,000','₹1,000 to ₹5,000','₹2,000 to ₹8,000','₹500 to ₹10,000'],
+   ans:1,expl:'APY provides a guaranteed monthly pension of ₹1,000 to ₹5,000 from age 60 until death. It is managed by PFRDA under the National Pension System and is open to all bank account holders aged 18-40 who are not income taxpayers.'},
+  {tag:'sch',tagLabel:'📋 Schemes',
+   q:'The 2026 update to PM SVANidhi scheme introduced a new credit card facility for eligible street vendors with a limit of:',
+   opts:['₹10,000','₹20,000','₹30,000','₹50,000'],
+   ans:2,expl:'Under the 2026 update, street vendors who successfully repaid the second tranche or availed the third tranche are eligible for a dedicated credit card with a limit of ₹30,000.'},
+  {tag:'sch',tagLabel:'📋 Schemes',
+   q:'PM SVANidhi\'s third loan tranche is capped at:',
+   opts:['₹25,000','₹30,000','₹50,000','₹75,000'],
+   ans:2,expl:'PM SVANidhi\'s three loan tranches are: 1st tranche: ₹15,000; 2nd tranche: ₹25,000; 3rd tranche: ₹50,000. The scheme also provides a 7% interest subsidy and credit guarantee through CGTMSE.'},
+  {tag:'sch',tagLabel:'📋 Schemes',
+   q:'Atal Pension Yojana (APY) is open to citizens in which age group?',
+   opts:['14-40 years','18-40 years','21-50 years','18-45 years'],
+   ans:1,expl:'APY is open to all bank account holders in the age group of 18 to 40 years who are not income tax payers. All eligible family members can join the scheme independently.'},
+  {tag:'sch',tagLabel:'📋 Schemes',
+   q:'The NPS Vatsalya Scheme is regulated by which body?',
+   opts:['SEBI','RBI','IRDAI','PFRDA'],
+   ans:3,expl:'NPS Vatsalya Scheme is regulated by the Pension Fund Regulatory and Development Authority (PFRDA), under the nodal Ministry of Finance. Its core objective is to inculcate early and disciplined long-term savings habits among children.'},
+  {tag:'sch',tagLabel:'📋 Schemes',
+   q:'The Interest Subvention for Pre- and Post-Shipment Export Credit (under Export Promotion Mission) provides a base rate subvention of:',
+   opts:['1.50%','2.00%','2.75%','3.25%'],
+   ans:2,expl:'The Interest Subvention for Pre- and Post-Shipment Export Credit provides 2.75% subvention (as base rate) on rupee export credit. There is an annual cap of ₹50 lakh for FY 2025-26, covering ~75% of India\'s tariff lines.'}
+];
+
+/* ════════════════════════════════════════
+   STORAGE KEYS, TAGS & HELPERS
+════════════════════════════════════════ */
+const PDF_STORAGE_KEY = "upsc_quiz_imported_mcqs_v1";
+const DYNAMIC_TAGS_KEY = "upsc_quiz_dynamic_tags_v1";
+const BOOKMARKS_KEY = "upsc_quiz_bookmarks_v1";
+const MISTAKES_KEY = "upsc_quiz_mistakes_v1";
+const HISTORY_KEY = "upsc_quiz_history_v1";
+const SUBJECT_STATS_KEY = "upsc_quiz_subject_stats_v1";
+const BASE_MCQ_COUNT = mcqs.length;
+const DEFAULT_SOURCE = "Jan 2026 Current Affairs (Built-in)";
+
+const TAG_LABEL_MAP = {
+  polity: "Polity", ir: "IR", eco: "Economy", sec: "Security",
+  env: "Environment", soc: "Social", sci: "Sci & Tech", cul: "Culture",
+  eth: "Ethics", sch: "Schemes"
+};
+
+const TAG_COLOR_MAP = {
+  polity: "var(--tag-polity)", ir: "var(--tag-ir)", eco: "var(--tag-eco)", sec: "var(--tag-sec)",
+  env: "var(--tag-env)", soc: "var(--tag-soc)", sci: "var(--tag-sci)", cul: "var(--tag-cul)",
+  eth: "var(--tag-eth)", sch: "var(--tag-sch)"
+};
+
+const DYNAMIC_PALETTE = ["#f97316", "#06b6d4", "#84cc16", "#eab308", "#d946ef", "#fb7185", "#38bdf8", "#a3e635"];
+let dynamicColorIdx = 0;
+
+function escHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function normQ(qText) { return String(qText || "").replace(/\s+/g, " ").trim().toLowerCase(); }
+function cleanTagLabel(lbl, tag) { return TAG_LABEL_MAP[tag] || (lbl || "").replace(/^[^a-zA-Z0-9]+/, "").trim(); }
+function getTagColor(tag) { return "tag-" + tag; }
+function getMcqSource(q) { return (q && q.source) ? q.source : DEFAULT_SOURCE; }
+
+function loadSet(key) {
+  try { const r = JSON.parse(localStorage.getItem(key) || "[]"); return new Set(Array.isArray(r) ? r : []); }
+  catch { return new Set(); }
+}
+function saveSet(key, set) {
+  try { localStorage.setItem(key, JSON.stringify([...set])); } catch {}
+}
+
+let bookmarkSet = loadSet(BOOKMARKS_KEY);
+let mistakeSet = loadSet(MISTAKES_KEY);
+
+function ensureTagExists(rawTag, rawLabel) {
+  const tag = String(rawTag || "polity").toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "polity";
+  if (TAG_LABEL_MAP[tag]) return tag;
+  const label = String(rawLabel || tag).trim().slice(0, 28) || tag;
+  const color = DYNAMIC_PALETTE[dynamicColorIdx % DYNAMIC_PALETTE.length];
+  dynamicColorIdx++;
+  TAG_LABEL_MAP[tag] = label;
+  TAG_COLOR_MAP[tag] = color;
+  let styleEl = document.getElementById("dynamic-tag-styles");
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = "dynamic-tag-styles";
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent += `\n.tag-${tag} { background: ${color}24; color: ${color}; }`;
+  return tag;
+}
+
+function saveDynamicTags() {
+  try {
+    const baseKeys = new Set(["polity","ir","eco","sec","env","soc","sci","cul","eth","sch"]);
+    const custom = {};
+    for (const [k, v] of Object.entries(TAG_LABEL_MAP)) {
+      if (!baseKeys.has(k)) custom[k] = v;
+    }
+    localStorage.setItem(DYNAMIC_TAGS_KEY, JSON.stringify(custom));
+  } catch {}
+}
+
+function loadDynamicTags() {
+  try {
+    const raw = localStorage.getItem(DYNAMIC_TAGS_KEY);
+    if (!raw) return;
+    const custom = JSON.parse(raw);
+    if (custom && typeof custom === "object") {
+      for (const [k, v] of Object.entries(custom)) ensureTagExists(k, v);
+    }
+  } catch {}
+}
+
+/* ════════════════════════════════════════
+   MODALS
+════════════════════════════════════════ */
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+  document.body.classList.add("modal-open");
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+  if (!document.querySelector(".modal-backdrop.open")) document.body.classList.remove("modal-open");
+}
+function closeAllModals() {
+  document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+  document.body.classList.remove("modal-open");
+}
+
+function openPdfModal() {
+  const st = document.getElementById("pdf-status");
+  if (st) { st.className = "pdf-status"; st.innerHTML = ""; }
+  openModal("pdf-modal");
+}
+
+/* ════════════════════════════════════════
+   MCQ QUIZ, PALETTE, BOOKMARKS & MISTAKES
+════════════════════════════════════════ */
+let mcqCat = "all", mcqQuizList = [], mcqQIdx = 0, quizStates = [], currentQuizLabel = "";
+let selectedSources = new Set();
+
+function updateQuickBanks() {
+  const mList = mcqs.filter(q => mistakeSet.has(normQ(q.q)));
+  const bList = mcqs.filter(q => bookmarkSet.has(normQ(q.q)));
+  document.getElementById("mistakes-cnt").textContent = mList.length + " Qs";
+  document.getElementById("bookmarks-cnt").textContent = bList.length + " Qs";
+  document.getElementById("mistakes-bank-card").classList.toggle("disabled", mList.length === 0);
+  document.getElementById("bookmarks-bank-card").classList.toggle("disabled", bList.length === 0);
+}
+
+function startBankQuiz(kind) {
+  const set = kind === "mistakes" ? mistakeSet : bookmarkSet;
+  const list = mcqs.filter(q => set.has(normQ(q.q)));
+  if (!list.length) return;
+  currentQuizLabel = kind === "mistakes" ? "Mistakes Bank" : "Bookmarked";
+  startMcqQuiz(list);
+}
+
+function renderMcqCatGrid() {
+  const grid = document.getElementById("mcq-cat-grid");
+  if (!grid) return;
+  const cats = ["all", ...Object.keys(TAG_LABEL_MAP)];
+  grid.innerHTML = cats.map(c => {
+    const cnt = c === "all" ? mcqs.length : mcqs.filter(q => q.tag === c).length;
+    const label = c === "all" ? "All Topics" : (TAG_LABEL_MAP[c] || c);
+    const color = c === "all" ? "var(--accent)" : (TAG_COLOR_MAP[c] || "var(--accent)");
+    return `<div class="mcq-opt-card" data-cat="${escHtml(c)}" onclick="openTopicView(${escHtml(JSON.stringify(c))})">
+      <div class="opt-top"><span class="opt-label">${escHtml(label)}</span><span class="filter-dot" style="background:${color}"></span></div>
+      <div class="opt-count" id="cnt-${escHtml(c)}">${cnt} Qs</div>
+    </div>`;
+  }).join("");
+}
+
+function initMcqLauncher() {
+  renderMcqCatGrid();
+  updateQuickBanks();
+  const sectionCount = Object.keys(TAG_LABEL_MAP).length;
+  document.getElementById("tab-mcq-cnt").textContent = mcqs.length + " Qs";
+  document.getElementById("mcq-launcher-sub").textContent =
+    `${mcqs.length} questions across ${sectionCount} sections — click a topic to choose PDF sources.`;
+  if (document.getElementById("mcq-topic-view").style.display === "block") {
+    renderTopicSources();
+  }
+}
+
+function openTopicView(cat) {
+  mcqCat = cat;
+  const pool = cat === "all" ? mcqs : mcqs.filter(q => q.tag === cat);
+  selectedSources = new Set(pool.map(getMcqSource));
+
+  const badge = document.getElementById("topic-view-badge");
+  const titleEl = document.getElementById("topic-view-title");
+  if (cat === "all") {
+    badge.style.display = "none";
+    titleEl.textContent = "All Topics";
+  } else {
+    badge.style.display = "inline-flex";
+    badge.textContent = TAG_LABEL_MAP[cat] || cat;
+    badge.className = "card-tag " + getTagColor(cat);
+    titleEl.textContent = (TAG_LABEL_MAP[cat] || cat) + " — PDF Sources";
+  }
+
+  document.getElementById("mcq-launcher").style.display = "none";
+  document.getElementById("mcq-topic-view").style.display = "block";
+  document.getElementById("mcq-quiz-area").style.display = "none";
+  document.getElementById("mcq-result").style.display = "none";
+  renderTopicSources();
+}
+
+function renderTopicSources() {
+  const pool = mcqCat === "all" ? mcqs : mcqs.filter(q => q.tag === mcqCat);
+  document.getElementById("topic-view-total").textContent = pool.length + " Qs";
+
+  const countsBySource = new Map();
+  pool.forEach(q => {
+    const src = getMcqSource(q);
+    countsBySource.set(src, (countsBySource.get(src) || 0) + 1);
+  });
+
+  for (const s of [...selectedSources]) {
+    if (!countsBySource.has(s)) selectedSources.delete(s);
+  }
+
+  const listEl = document.getElementById("topic-sources-list");
+  if (!countsBySource.size) {
+    listEl.innerHTML = '<div class="empty-state">No questions in this topic yet. Click <strong>Import PDFs</strong> above to add some!</div>';
+  } else {
+    listEl.innerHTML = [...countsBySource.entries()].map(([src, cnt]) => {
+      const sel = selectedSources.has(src);
+      const isBase = src === DEFAULT_SOURCE;
+      const delBtn = isBase ? "" : `<button class="source-del-btn" title="Remove this PDF" onclick="event.stopPropagation();deletePdfSource(${escHtml(JSON.stringify(src))})">✕</button>`;
+      return `<div class="source-card ${sel ? "selected" : ""}" onclick="toggleTopicSource(${escHtml(JSON.stringify(src))})">
+        <div class="source-card-left">
+          <div class="source-check">${sel ? "✓" : ""}</div>
+          <div style="min-width:0">
+            <div class="source-name" title="${escHtml(src)}">${escHtml(src)}</div>
+            <div class="source-sub">${isBase ? "Built-in question bank" : "Imported from PDF"}</div>
+          </div>
+        </div>
+        <div class="source-card-right">
+          <div class="source-count">${cnt} Qs</div>
+          ${delBtn}
+        </div>
+      </div>`;
+    }).join("");
+  }
+  updateTopicStartState();
+}
+
+function deletePdfSource(src) {
+  if (!src || src === DEFAULT_SOURCE) return;
+  for (let i = mcqs.length - 1; i >= BASE_MCQ_COUNT; i--) {
+    if (getMcqSource(mcqs[i]) === src) mcqs.splice(i, 1);
+  }
+  selectedSources.delete(src);
+  const baseKeys = new Set(["polity","ir","eco","sec","env","soc","sci","cul","eth","sch"]);
+  const usedTags = new Set(mcqs.map(q => q.tag));
+  for (const k of Object.keys(TAG_LABEL_MAP)) {
+    if (!baseKeys.has(k) && !usedTags.has(k)) { delete TAG_LABEL_MAP[k]; delete TAG_COLOR_MAP[k]; }
+  }
+  saveDynamicTags();
+  saveImportedToStorage();
+  if (mcqCat !== "all" && !TAG_LABEL_MAP[mcqCat]) {
+    backToLauncher();
+    updateImportedUi();
+    return;
+  }
+  updateImportedUi();
+}
+
+function toggleTopicSource(src) {
+  if (selectedSources.has(src)) selectedSources.delete(src);
+  else selectedSources.add(src);
+  renderTopicSources();
+}
+
+function selectAllTopicSources(selectAll) {
+  const pool = mcqCat === "all" ? mcqs : mcqs.filter(q => q.tag === mcqCat);
+  selectedSources = selectAll ? new Set(pool.map(getMcqSource)) : new Set();
+  renderTopicSources();
+}
+
+function getTopicFilteredPool() {
+  const pool = mcqCat === "all" ? mcqs : mcqs.filter(q => q.tag === mcqCat);
+  return pool.filter(q => selectedSources.has(getMcqSource(q)));
+}
+
+function updateTopicStartState() {
+  const filtered = getTopicFilteredPool();
+  const maxEl = document.getElementById("max-q-label");
+  const nq = document.getElementById("num-q-input");
+  const startBtn = document.getElementById("start-quiz-btn");
+  const summaryEl = document.getElementById("topic-selected-summary");
+  if (summaryEl) {
+    summaryEl.textContent = `${selectedSources.size} PDF source${selectedSources.size === 1 ? "" : "s"} selected (${filtered.length} Qs available)`;
+  }
+  if (maxEl) maxEl.textContent = filtered.length;
+  if (nq) {
+    if (filtered.length === 0) {
+      nq.min = "0"; nq.max = "0"; nq.value = "0"; nq.disabled = true;
+    } else {
+      nq.disabled = false; nq.min = "1"; nq.max = String(filtered.length);
+      const cur = parseInt(nq.value, 10);
+      if (Number.isNaN(cur) || cur < 1) nq.value = String(Math.min(20, filtered.length));
+      else if (cur > filtered.length) nq.value = String(filtered.length);
+    }
+  }
+  if (startBtn) startBtn.disabled = filtered.length === 0;
+}
+
+function startTopicQuiz() {
+  const filtered = getTopicFilteredPool();
+  if (!filtered.length) return;
+  const topicName = mcqCat === "all" ? "All Topics" : (TAG_LABEL_MAP[mcqCat] || mcqCat);
+  currentQuizLabel = selectedSources.size === 1 ? `${topicName} (${[...selectedSources][0]})` : topicName;
+  startMcqQuiz(null, filtered);
+}
+
+function shuffleMcqs(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let finishArmed = false;
+
+function startMcqQuiz(customList, topicPool) {
+  let pool = customList || topicPool || (mcqCat === "all" ? mcqs : mcqs.filter(q => q.tag === mcqCat));
+  if (!pool.length) return;
+  pool = shuffleMcqs(pool);
+  const nq = document.getElementById("num-q-input");
+  const rawVal = parseInt(nq.value, 10);
+  const n = customList ? pool.length : Math.max(1, Math.min(Number.isNaN(rawVal) ? 20 : rawVal, pool.length));
+  if (!customList) nq.value = String(n);
+  mcqQuizList = pool.slice(0, n);
+  mcqQIdx = 0;
+  finishArmed = false;
+  quizStates = mcqQuizList.map(() => ({ userAns: -1, skipped: false, flagged: false }));
+  const palWrap = document.getElementById("palette-wrap");
+  if (palWrap) palWrap.classList.toggle("collapsed", window.innerWidth <= 640);
+  document.getElementById("mcq-launcher").style.display = "none";
+  document.getElementById("mcq-topic-view").style.display = "none";
+  document.getElementById("mcq-quiz-area").style.display = "block";
+  document.getElementById("mcq-result").style.display = "none";
+  renderMcqQ();
+}
+
+function getQuizTotals() {
+  let correct = 0, wrong = 0, skipped = 0, answered = 0;
+  quizStates.forEach((st, i) => {
+    if (st.userAns >= 0) {
+      answered++;
+      if (st.userAns === mcqQuizList[i].ans) correct++;
+      else wrong++;
+    } else if (st.skipped) {
+      skipped++;
+    }
+  });
+  return { correct, wrong, skipped, answered };
+}
+
+function renderPalette() {
+  const grid = document.getElementById("palette-grid");
+  if (!grid) return;
+  grid.innerHTML = quizStates.map((st, i) => {
+    const cls = ["pal-btn"];
+    if (i === mcqQIdx) cls.push("current");
+    if (st.userAns >= 0) cls.push(st.userAns === mcqQuizList[i].ans ? "p-correct" : "p-wrong");
+    else if (st.skipped) cls.push("p-skipped");
+    if (st.flagged) cls.push("p-flagged");
+    return `<button class="${cls.join(" ")}" onclick="jumpToMcq(${i})">${i + 1}</button>`;
+  }).join("");
+}
+
+function jumpToMcq(i) {
+  if (i < 0 || i >= mcqQuizList.length) return;
+  mcqQIdx = i;
+  renderMcqQ();
+}
+
+function renderMcqQ() {
+  if (mcqQIdx >= mcqQuizList.length) { showMcqResult(); return; }
+  const q = mcqQuizList[mcqQIdx];
+  const st = quizStates[mcqQIdx];
+  const isAnswered = st.userAns >= 0;
+  const { correct, wrong, answered } = getQuizTotals();
+
+  document.getElementById("q-cur").textContent = mcqQIdx + 1;
+  document.getElementById("q-tot").textContent = mcqQuizList.length;
+  document.getElementById("mcq-prog-fill").style.width = ((answered / mcqQuizList.length) * 100) + "%";
+  document.getElementById("live-correct").textContent = "+" + correct;
+  document.getElementById("live-wrong").textContent = "-" + wrong;
+  document.getElementById("mcq-q-num-label").textContent = "Q" + (mcqQIdx + 1);
+  const badge = document.getElementById("mcq-tag-badge");
+  badge.textContent = cleanTagLabel(q.tagLabel, q.tag);
+  badge.className = "card-tag " + getTagColor(q.tag);
+  document.getElementById("mcq-q-text").textContent = q.q;
+
+  const flagBtn = document.getElementById("flag-btn");
+  flagBtn.classList.toggle("active", st.flagged);
+  flagBtn.textContent = st.flagged ? "⚑ Flagged" : "Flag";
+
+  const bmBtn = document.getElementById("bookmark-btn");
+  const isBm = bookmarkSet.has(normQ(q.q));
+  bmBtn.classList.toggle("active", isBm);
+  bmBtn.textContent = isBm ? "★ Saved" : "☆ Save";
+
+  const optLetters = ["A", "B", "C", "D"];
+  document.getElementById("mcq-opts").innerHTML = q.opts.map((opt, i) => {
+    const cls = ["mcq-option"];
+    if (isAnswered) {
+      cls.push("locked");
+      if (i === q.ans) cls.push("correct");
+      else if (i === st.userAns) cls.push("wrong");
+    }
+    return `<div class="${cls.join(" ")}" id="opt-${i}" onclick="selectMcqOpt(${i})">
+      <div class="opt-letter" id="ol-${i}">${optLetters[i]}</div>
+      <div>${escHtml(opt)}</div>
+    </div>`;
+  }).join("");
+
+  const explBox = document.getElementById("mcq-expl");
+  if (isAnswered) {
+    document.getElementById("mcq-expl-text").textContent = q.expl || "";
+    explBox.classList.add("show");
+  } else {
+    explBox.classList.remove("show");
+  }
+
+  document.getElementById("mcq-prev-btn").disabled = mcqQIdx === 0;
+  document.getElementById("mcq-skip-btn").disabled = isAnswered;
+  const nextBtn = document.getElementById("mcq-next-btn");
+  nextBtn.disabled = !isAnswered && mcqQIdx < mcqQuizList.length - 1;
+  finishArmed = false;
+  nextBtn.textContent = mcqQIdx === mcqQuizList.length - 1 ? "Finish Quiz" : "Next →";
+  renderPalette();
+}
+
+function toggleFlagCurrent() {
+  const st = quizStates[mcqQIdx];
+  if (!st) return;
+  st.flagged = !st.flagged;
+  renderMcqQ();
+}
+
+function toggleBookmarkCurrent() {
+  const q = mcqQuizList[mcqQIdx];
+  if (!q) return;
+  const k = normQ(q.q);
+  if (bookmarkSet.has(k)) bookmarkSet.delete(k);
+  else bookmarkSet.add(k);
+  saveSet(BOOKMARKS_KEY, bookmarkSet);
+  updateQuickBanks();
+  renderMcqQ();
+}
+
+function selectMcqOpt(idx) {
+  const q = mcqQuizList[mcqQIdx];
+  const st = quizStates[mcqQIdx];
+  if (!q || !st || st.userAns >= 0 || idx < 0 || idx >= q.opts.length) return;
+  st.userAns = idx;
+  st.skipped = false;
+
+  const k = normQ(q.q);
+  if (idx === q.ans) mistakeSet.delete(k);
+  else mistakeSet.add(k);
+  saveSet(MISTAKES_KEY, mistakeSet);
+  updateQuickBanks();
+
+  renderMcqQ();
+}
+
+function mcqPrev() {
+  finishArmed = false;
+  if (mcqQIdx > 0) { mcqQIdx--; renderMcqQ(); }
+}
+
+function mcqNext(isNext) {
+  const st = quizStates[mcqQIdx];
+  if (!st) return;
+  if (st.userAns < 0 && isNext && mcqQIdx < mcqQuizList.length - 1) return;
+  if (st.userAns < 0) st.skipped = true;
+
+  if (mcqQIdx >= mcqQuizList.length - 1) {
+    if (!isNext) {
+      // Skip on last question: jump to first unanswered question if any, else arm Finish
+      const firstUnans = quizStates.findIndex((s, idx) => idx !== mcqQIdx && s.userAns < 0);
+      if (firstUnans !== -1) { mcqQIdx = firstUnans; renderMcqQ(); return; }
+      renderPalette();
+      return;
+    }
+    const { answered } = getQuizTotals();
+    const unanswered = mcqQuizList.length - answered;
+    if (unanswered > 0 && !finishArmed) {
+      finishArmed = true;
+      document.getElementById("mcq-next-btn").textContent = `Confirm Finish (${unanswered} left)`;
+      return;
+    }
+    showMcqResult();
+    return;
+  }
+  mcqQIdx++;
+  renderMcqQ();
+}
+
+function recordAttemptStats(correct, wrong, skipped, total) {
+  const pct = total ? Math.round((correct / total) * 100) : 0;
+  try {
+    const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    hist.unshift({
+      date: new Date().toLocaleString(),
+      label: currentQuizLabel || "Quiz",
+      correct, wrong, skipped, total, pct
+    });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(hist.slice(0, 40)));
+
+    const subj = JSON.parse(localStorage.getItem(SUBJECT_STATS_KEY) || "{}");
+    quizStates.forEach((st, i) => {
+      if (st.userAns < 0) return;
+      const q = mcqQuizList[i];
+      const tag = q.tag || "polity";
+      if (!subj[tag]) subj[tag] = { label: cleanTagLabel(q.tagLabel, tag), right: 0, total: 0 };
+      subj[tag].total++;
+      if (st.userAns === q.ans) subj[tag].right++;
+    });
+    localStorage.setItem(SUBJECT_STATS_KEY, JSON.stringify(subj));
+  } catch {}
+}
+
+function showMcqResult() {
+  document.getElementById("mcq-quiz-area").style.display = "none";
+  document.getElementById("mcq-result").style.display = "block";
+  const { correct, wrong } = getQuizTotals();
+  const total = mcqQuizList.length;
+  const skipped = total - correct - wrong;
+  const pct = total ? Math.round((correct / total) * 100) : 0;
+  recordAttemptStats(correct, wrong, skipped, total);
+
+  document.getElementById("res-pct").textContent = pct + "%";
+  document.getElementById("res-correct").textContent = correct;
+  document.getElementById("res-wrong").textContent = wrong;
+  document.getElementById("res-skip").textContent = skipped;
+  document.getElementById("res-total").textContent = total;
+  let grade = "", gradeColor = "";
+  if (pct >= 90) { grade = "Outstanding"; gradeColor = "var(--green)"; }
+  else if (pct >= 75) { grade = "Excellent"; gradeColor = "var(--accent-hover)"; }
+  else if (pct >= 60) { grade = "Good effort"; gradeColor = "var(--amber)"; }
+  else if (pct >= 40) { grade = "Keep revising"; gradeColor = "var(--amber)"; }
+  else { grade = "Needs more practice"; gradeColor = "var(--red)"; }
+  const gradeEl = document.getElementById("res-grade");
+  gradeEl.textContent = grade;
+  gradeEl.style.color = gradeColor;
+
+  const missed = mcqQuizList.map((q, i) => ({ q, st: quizStates[i] })).filter(({ q, st }) => st.userAns !== q.ans);
+  const retryBtn = document.getElementById("retry-wrong-btn");
+  if (retryBtn) retryBtn.disabled = missed.length === 0;
+  const optLetters = ["A", "B", "C", "D"];
+  document.getElementById("missed-review").innerHTML = missed.length === 0
+    ? '<h3 style="color:var(--green);text-align:center">All correct — perfect score!</h3>'
+    : `<h3>Questions to Review (${missed.length})</h3>` + missed.map(({ q, st }) => `
+      <div class="missed-item">
+        <span class="card-tag ${getTagColor(q.tag)}">${escHtml(cleanTagLabel(q.tagLabel, q.tag))}</span>
+        <div class="mq">${escHtml(q.q)}</div>
+        ${st.userAns < 0 ? '<div class="mu">Skipped</div>' : `<div class="mu">Your answer: ${optLetters[st.userAns]}. ${escHtml(q.opts[st.userAns])}</div>`}
+        <div class="ma">Correct: ${optLetters[q.ans]}. ${escHtml(q.opts[q.ans])}</div>
+        <div class="me">${escHtml(q.expl || "")}</div>
+      </div>`).join("");
+}
+
+function retryQuiz() { startMcqQuiz([...mcqQuizList]); }
+function retryWrong() {
+  const wrongList = mcqQuizList.filter((q, i) => quizStates[i].userAns !== q.ans);
+  if (!wrongList.length) return;
+  startMcqQuiz(wrongList);
+}
+function backToLauncher() {
+  document.getElementById("mcq-result").style.display = "none";
+  document.getElementById("mcq-quiz-area").style.display = "none";
+  document.getElementById("mcq-topic-view").style.display = "none";
+  document.getElementById("mcq-launcher").style.display = "block";
+  initMcqLauncher();
+}
+
+/* ════════════════════════════════════════
+   AI RECALL SEARCH
+════════════════════════════════════════ */
+function openSearchModal() {
+  openModal("search-modal");
+  setTimeout(() => document.getElementById("ai-search-input").focus(), 50);
+}
+
+function localRankCandidates(query) {
+  const terms = query.toLowerCase().split(/\s+/).filter(t => t.length >= 2);
+  return mcqs.map((q, id) => {
+    const hay = (q.q + " " + q.opts.join(" ") + " " + (q.expl || "") + " " + cleanTagLabel(q.tagLabel, q.tag)).toLowerCase();
+    let score = 0;
+    for (const t of terms) if (hay.includes(t)) score += q.q.toLowerCase().includes(t) ? 3 : 1;
+    return { id, score, q };
+  }).sort((a, b) => b.score - a.score);
+}
+
+async function runAiSearch() {
+  const query = (document.getElementById("ai-search-input").value || "").trim();
+  const statusEl = document.getElementById("search-status");
+  const resEl = document.getElementById("search-results");
+  const btn = document.getElementById("ai-search-btn");
+  if (!query) return;
+
+  btn.disabled = true;
+  statusEl.className = "pdf-status show info";
+  statusEl.textContent = "Searching with AI across all questions...";
+  resEl.innerHTML = "";
+
+  const snap = [...mcqs];
+  let finalMatches = [];
+  let usedAI = false;
+  let aiNotice = "";
+
+  if (location.protocol !== "file:") {
+    const BATCH = 60;
+    const totalBatches = Math.ceil(snap.length / BATCH);
+    const seenItems = new Set();
+    for (let b = 0; b < totalBatches; b++) {
+      const slice = snap.slice(b * BATCH, (b + 1) * BATCH).map((q, idx) => ({
+        id: b * BATCH + idx, tag: q.tag, tagLabel: q.tagLabel, q: q.q, expl: q.expl
+      }));
+      if (totalBatches > 1) {
+        statusEl.textContent = `Searching with AI (batch ${b + 1}/${totalBatches})...`;
+      }
+      try {
+        const r = await fetch("/api/search", {
+          method: "POST",
+          signal: AbortSignal.timeout(10000),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, candidates: slice })
+        });
+        if (r.status === 429) { aiNotice = "AI rate limit reached — showing local matches"; break; }
+        if (!r.ok) { aiNotice = "AI search unavailable — showing local matches"; break; }
+        const data = await r.json().catch(() => ({}));
+        if (Array.isArray(data.matches)) {
+          usedAI = true;
+          data.matches.forEach(m => {
+            const item = snap[m.id];
+            if (item && !seenItems.has(item)) {
+              seenItems.add(item);
+              finalMatches.push({ item, reason: m.reason || "AI match" });
+            }
+          });
+        }
+      } catch {
+        aiNotice = "AI search timed out — showing local matches";
+        break;
+      }
+    }
+  }
+
+  if (!finalMatches.length) {
+    const ranked = localRankCandidates(query);
+    finalMatches = ranked.filter(r => r.score > 0).slice(0, 10).map(r => ({ item: r.q, reason: "Keyword match" }));
+  }
+
+  if (!finalMatches.length) {
+    statusEl.className = "pdf-status show err";
+    statusEl.textContent = aiNotice || "No matching questions found. Try describing a topic, year, or keyword.";
+  } else {
+    statusEl.className = "pdf-status show ok";
+    statusEl.textContent = `Found ${finalMatches.length} matching question(s) (${usedAI ? "AI semantic match" : (aiNotice || "local match")}).`;
+    const optLetters = ["A", "B", "C", "D"];
+    resEl.innerHTML = finalMatches.slice(0, 12).map(({ item, reason }) => `
+      <div class="search-hit">
+        <div class="search-hit-top">
+          <span class="card-tag ${getTagColor(item.tag)}">${escHtml(cleanTagLabel(item.tagLabel, item.tag))}</span>
+          <span class="search-reason">${escHtml(reason)}</span>
+        </div>
+        <div class="search-q">${escHtml(item.q)}</div>
+        <div class="search-ans">✓ ${optLetters[item.ans]}. ${escHtml(item.opts[item.ans])}</div>
+        <div class="search-expl">${escHtml(item.expl || "")}</div>
+      </div>`).join("");
+  }
+  btn.disabled = false;
+}
+
+/* ════════════════════════════════════════
+   ANALYTICS & ATTEMPT HISTORY
+════════════════════════════════════════ */
+function openStatsModal() {
+  renderStatsModal();
+  openModal("stats-modal");
+}
+
+function clearQuizHistory() {
+  localStorage.removeItem(HISTORY_KEY);
+  localStorage.removeItem(SUBJECT_STATS_KEY);
+  renderStatsModal();
+}
+
+function renderStatsModal() {
+  const body = document.getElementById("stats-modal-body");
+  let hist = [], subj = {};
+  try { hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch {}
+  try { subj = JSON.parse(localStorage.getItem(SUBJECT_STATS_KEY) || "{}"); } catch {}
+
+  let totalRight = 0, totalAns = 0;
+  Object.values(subj).forEach(s => { totalRight += s.right; totalAns += s.total; });
+  const overallPct = totalAns ? Math.round((totalRight / totalAns) * 100) : 0;
+
+  const subjEntries = Object.entries(subj).sort((a, b) => (b[1].total ? b[1].right / b[1].total : 0) - (a[1].total ? a[1].right / a[1].total : 0));
+
+  body.innerHTML = `
+    <div class="stats-summary-grid">
+      <div class="stat-box"><div class="sb-val">${hist.length}</div><div class="sb-lbl">Quizzes Taken</div></div>
+      <div class="stat-box"><div class="sb-val">${totalAns}</div><div class="sb-lbl">Questions Answered</div></div>
+      <div class="stat-box"><div class="sb-val" style="color:var(--green)">${overallPct}%</div><div class="sb-lbl">Overall Accuracy</div></div>
+    </div>
+    <div class="stats-section-title">Subject Accuracy</div>
+    ${subjEntries.length ? subjEntries.map(([tag, s]) => {
+      const p = s.total ? Math.round((s.right / s.total) * 100) : 0;
+      const color = TAG_COLOR_MAP[tag] || "var(--accent)";
+      return `<div class="subj-bar-row">
+        <div class="subj-bar-name">${escHtml(s.label || tag)}</div>
+        <div class="subj-bar-track"><div class="subj-bar-fill" style="width:${p}%;background:${color}"></div></div>
+        <div class="subj-bar-pct">${p}% (${s.right}/${s.total})</div>
+      </div>`;
+    }).join("") : '<div class="empty-state" style="padding:20px">Complete a quiz to see per-subject accuracy.</div>'}
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px">
+      <div class="stats-section-title" style="margin:0">Recent Attempts</div>
+      ${hist.length ? '<button class="pdf-btn danger" style="padding:5px 10px;font-size:.74rem" onclick="clearQuizHistory()">Clear History</button>' : ""}
+    </div>
+    <div style="margin-top:8px">
+      ${hist.length ? hist.slice(0, 12).map(h => `
+        <div class="hist-item">
+          <div>
+            <div style="font-weight:600;color:var(--text)">${escHtml(h.label)}</div>
+            <div style="font-size:.72rem;color:var(--muted)">${escHtml(h.date)} · ${h.correct}/${h.total} correct</div>
+          </div>
+          <div class="hist-pct">${h.pct}%</div>
+        </div>`).join("") : '<div class="empty-state" style="padding:20px">No quiz attempts recorded yet.</div>'}
+    </div>
+  `;
+}
+
+/* ════════════════════════════════════════
+   PDF IMPORT MODAL & PARSER
+════════════════════════════════════════ */
+const TAG_KEYWORDS = {
+  sch: ["yojana","scheme","mission","abhiyaan","abhiyan","pm-","pradhan mantri","atal pension","svanidhi","ayushman","pmjay","niryat bandhu","mudra","mnrega","mgnrega","pli scheme","fame","ujjwala","swachh bharat","jal jeevan","pm-kisan","fasal bima","gram sabha"],
+  sec: ["missile","drdo","defence","defense","military","army","navy","air force","scramjet","hypersonic","submarine","aircraft","\\bins\\b","fighter","radar","ballistic","naxal","insurgency","afspa","uapa","cyber security","terroris","weapon","ordnance","brahmos","tejas","pralay"],
+  sci: ["cosmic","particle","quantum","space","isro","nasa","satellite","orbit","rocket","pslv","gslv","gaganyaan","chandrayaan","aditya-l1","exoplanet","black hole","galaxy","\\bdna\\b","\\brna\\b","crispr","\\bgene\\b","genome","virus","bacteria","vaccine","mrna","pathogen","malaria","nipah","artificial intelligence","deepfake","semiconductor","supercomputer","laser","nuclear fusion","\\biter\\b","tokamak","graphene","nanotech","robotics","dark matter","telescope","james webb","\\bai\\b","\\bllm\\b","\\b5g\\b","\\b6g\\b","\\biot\\b","biotech","stem cell","antibiotic","antimicrobial"],
+  env: ["climate","biodiversity","species","iucn","endangered","national park","wildlife","sanctuary","biosphere","ramsar","wetland","mangrove","coral","forest","tiger","elephant","rhino","dolphin","snow leopard","cheetah","carbon","emission","greenhouse","\\bghg\\b","unfccc","cop2","cop3","paris agreement","pollution","air quality","\\baqi\\b","pm2.5","ozone","plastic","e-waste","solid waste","glacier","glof","permafrost","arctic","antarctic","el nino","la nina","monsoon","cyclone","equator","tropic","latitude","ocean","river","basin","tributary","earthquake","volcano","geology","mineral","soil","desertification","ecology","ecosystem","conservation","renewable","solar","wind energy","hydrogen","cbam","bbnj"],
+  cul: ["temple","architecture","sculpture","painting","dance","music","festival","literature","poet","inscription","prashasti","stupa","vihara","chaitya","harappan","indus valley","vedic","buddhis","jainis","gupta","maurya","chola","mughal","maratha","vijayanagara","pallava","chalukya","kushan","satavahana","sangam","unesco","heritage","gi tag","handicraft","classical language","manuscript","archaeolog","excavation","bhakti","sufi","samudragupta","ashoka","chandragupta","harisena","padma award","gallantry"],
+  eco: ["\\brbi\\b","reserve bank","monetary","repo","inflation","\\bcpi\\b","\\bwpi\\b","\\bgdp\\b","\\bgnp\\b","fiscal","budget","deficit","\\btax\\b","\\bgst\\b","customs","tariff","money market","capital market","treasury bill","t-bill","bond","g-sec","nds-om","sebi","stock","equity","\\betf\\b","mutual fund","bank","\\bnpa\\b","basel","\\bibc\\b","insolvency","\\bfdi\\b","\\bfpi\\b","balance of payments","\\bbop\\b","current account","forex","exchange rate","rupee","export","import","\\bwto\\b","\\bimf\\b","world bank","\\badb\\b","startup","msme","\\bppp\\b","infrastructure","labour","unemployment","gig worker","agriculture","\\bmsp\\b","kharif","rabi","fertiliser","coal","petroleum","oilseed","\\brice\\b","wheat"],
+  ir: ["bilateral","multilateral","summit","treaty","\\bfta\\b","cepa","united nations","unsc","unesco","\\bwho\\b","unhrc","\\bg20\\b","\\bg7\\b","brics","quad","asean","\\bsco\\b","nato","\\beu\\b","european union","saarc","bimstec","african union","indo-pacific","south china sea","red sea","strait of","venezuela","greenland","ukraine","russia","china","\\busa\\b","united states","pakistan","bangladesh","sri lanka","nepal","bhutan","myanmar","maldives","afghanistan","\\biran\\b","israel","palestine","gaza","foreign policy","diplomacy","ambassador","geopolitic","geoeconomic","chagos","diego garcia","shaksgam"],
+  polity: ["constitution","\\barticle\\b","schedule","amendment","parliament","lok sabha","rajya sabha","speaker","president","governor","prime minister","supreme court","high court","judiciary","judicial","writ","\\bpil\\b","fundamental right","dpsp","fundamental dut","election","\\beci\\b","delimitation","anti-defection","tenth schedule","finance commission","\\bcag\\b","upsc","lokpal","lokayukta","federal","union list","state list","concurrent list","ordinance","\\bbill\\b","statute","tribunal","panchayati raj","municipality","73rd","74th","sedition","\\bbns\\b","bnss","\\bbsa\\b","\\bipc\\b","crpc","privilege","quorum","money bill","freedom struggle","gandhi","congress","1942","1935","1919","1909"],
+  soc: ["education","literacy","health","nutrition","malnutrition","stunting","women","gender","child","youth","elderly","tribal","scheduled caste","scheduled tribe","\\bobc\\b","caste","poverty","inequality","gini","demographic","fertility","\\btfr\\b","census","migration","urbanisation","menstrual","sanitation","anganwadi","skill","employment","human development","\\bhdi\\b","\\bsdg\\b","sustainable development goal"],
+  eth: ["ethics","ethical","integrity","probity","accountability","transparency","conflict of interest","whistleblower","surveillance capitalism","emotional intelligence","moral","code of conduct","corporate governance"]
+};
+
+function onPdfFileChange(input, cardId) {
+  const card = document.getElementById(cardId);
+  if (card) card.classList.toggle("has-file", Boolean(input.files && input.files.length));
+}
+
+function setPdfStatus(msg, type) {
+  const el = document.getElementById("pdf-status");
+  if (!el) return;
+  el.className = "pdf-status show " + (type || "info");
+  el.innerHTML = msg;
+}
+
+function renderModalPdfList() {
+  const el = document.getElementById("modal-pdf-list");
+  if (!el) return;
+  const counts = new Map();
+  for (let i = BASE_MCQ_COUNT; i < mcqs.length; i++) {
+    const src = getMcqSource(mcqs[i]);
+    counts.set(src, (counts.get(src) || 0) + 1);
+  }
+  if (!counts.size) { el.innerHTML = ""; return; }
+  el.innerHTML = '<div style="font-size:.76rem;color:var(--text-secondary);font-weight:600;margin-top:4px">Imported PDFs:</div>' +
+    [...counts.entries()].map(([src, cnt]) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:.82rem">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(src)}">${escHtml(src)}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--text-secondary)">${cnt} Qs</span>
+          <button class="source-del-btn" title="Delete this PDF" onclick="deletePdfSource(${escHtml(JSON.stringify(src))})">✕</button>
+        </div>
+      </div>`).join("");
+}
+
+function updateImportedUi() {
+  const imported = mcqs.length - BASE_MCQ_COUNT;
+  const hBadge = document.getElementById("header-import-badge");
+  const clrBtn = document.getElementById("pdf-clear-btn");
+  if (hBadge) {
+    hBadge.style.display = imported > 0 ? "inline-block" : "none";
+    hBadge.textContent = "+" + imported;
+  }
+  if (clrBtn) clrBtn.style.display = imported > 0 ? "inline-block" : "none";
+  renderModalPdfList();
+  initMcqLauncher();
+}
+
+function loadImportedFromStorage() {
+  loadDynamicTags();
+  try {
+    const raw = localStorage.getItem(PDF_STORAGE_KEY);
+    if (!raw) { updateImportedUi(); return; }
+    const saved = JSON.parse(raw);
+    if (Array.isArray(saved) && saved.length) {
+      const seen = new Set(mcqs.map(q => normQ(q.q)));
+      saved.forEach(item => {
+        if (item && item.q && Array.isArray(item.opts) && item.opts.length === 4 &&
+            Number.isInteger(item.ans) && item.ans >= 0 && item.ans < 4) {
+          const k = normQ(item.q);
+          if (!seen.has(k)) {
+            if (item.tag) item.tag = ensureTagExists(item.tag, item.tagLabel);
+            mcqs.push(item);
+            seen.add(k);
+          }
+        }
+      });
+    }
+  } catch {}
+  updateImportedUi();
+}
+
+function saveImportedToStorage() {
+  try { localStorage.setItem(PDF_STORAGE_KEY, JSON.stringify(mcqs.slice(BASE_MCQ_COUNT))); } catch {}
+}
+
+function resetPdfInputs() {
+  document.getElementById("q-pdf-input").value = "";
+  document.getElementById("se-pdf-input").value = "";
+  document.getElementById("pdf-source-input").value = "";
+  document.getElementById("q-pdf-card").classList.remove("has-file");
+  document.getElementById("se-pdf-card").classList.remove("has-file");
+}
+
+function clearImportedMcqs() {
+  const removed = mcqs.length - BASE_MCQ_COUNT;
+  mcqs.length = BASE_MCQ_COUNT;
+  localStorage.removeItem(PDF_STORAGE_KEY);
+  localStorage.removeItem(DYNAMIC_TAGS_KEY);
+  const baseKeys = new Set(["polity","ir","eco","sec","env","soc","sci","cul","eth","sch"]);
+  for (const k of Object.keys(TAG_LABEL_MAP)) {
+    if (!baseKeys.has(k)) { delete TAG_LABEL_MAP[k]; delete TAG_COLOR_MAP[k]; }
+  }
+  resetPdfInputs();
+  if (document.getElementById("mcq-quiz-area").style.display === "block" ||
+      document.getElementById("mcq-topic-view").style.display === "block" ||
+      document.getElementById("mcq-result").style.display === "block") {
+    mcqQuizList = [];
+    quizStates = [];
+    backToLauncher();
+  }
+  updateImportedUi();
+  setPdfStatus(`Cleared ${removed} imported question${removed === 1 ? "" : "s"}. Base ${BASE_MCQ_COUNT} questions remain.`, "info");
+}
+
+async function extractPdfPages(file, twoColumnAware) {
+  if (typeof pdfjsLib === "undefined") {
+    throw new Error("PDF.js failed to load. Check your internet connection and reload.");
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf), disableWorker: location.protocol === "file:" }).promise;
+  const pages = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const vp = page.getViewport({ scale: 1 });
+    const tc = await page.getTextContent();
+    const items = tc.items.filter(it => it.str && it.str.trim().length > 0).map(it => ({
+      str: it.str, x: it.transform[4], y: it.transform[5]
+    }));
+    const sortCol = arr => {
+      const byY = [...arr].sort((a, b) => b.y - a.y);
+      const rows = [];
+      for (const it of byY) {
+        if (!rows.length || Math.abs(rows[rows.length - 1].y - it.y) > 3.5) rows.push({ y: it.y, items: [it] });
+        else rows[rows.length - 1].items.push(it);
+      }
+      return rows.map(r => r.items.sort((a, b) => a.x - b.x).map(i => i.str).join(" ")).join("\n");
+    };
+    if (twoColumnAware) {
+      const mid = vp.width * 0.48;
+      const left = items.filter(it => it.x < mid);
+      const right = items.filter(it => it.x >= mid);
+      const crossing = items.filter(it => it.x < mid && (it.x + it.str.length * 4) > mid + 10);
+      const isTwoCol = left.length > 8 && right.length > 8 && crossing.length < 4;
+      pages.push(isTwoCol ? (sortCol(left) + "\n" + sortCol(right)) : sortCol(items));
+    } else {
+      pages.push(sortCol(items));
+    }
+  }
+  return pages;
+}
+
+function isEnglishQuestionPage(pageText) {
+  if (/TEST BOOKLET/i.test(pageText) && /INSTRUCTIONS/i.test(pageText)) return false;
+  let ascii = 0, nonWs = 0;
+  for (let i = 0; i < pageText.length; i++) {
+    const c = pageText[i];
+    if (!/\s/.test(c)) {
+      nonWs++;
+      if ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z")) ascii++;
+    }
+  }
+  if (!nonWs) return false;
+  const hasMarker = /\([a-dA-D]\)/.test(pageText) || /(?:^|\n)\s*\d{1,3}\.\s+[A-Z]/.test(pageText);
+  return hasMarker && (ascii / nonWs) > 0.55;
+}
+
+function cleanPdfText(s) {
+  return s.replace(/©\s*Vision IAS/gi, "").replace(/www\.visionias\.in/gi, "").replace(/\s+/g, " ").trim();
+}
+
+function parseQuestionsFromPages(pages) {
+  const engPages = pages.filter(isEnglishQuestionPage).map(p =>
+    p.split("\n").map(ln => {
+      const st = ln.trim();
+      if (!st || st === "www.visionias.in" || st === "©Vision IAS" || /^\d{1,3}$/.test(st)) return "";
+      return ln;
+    }).filter(Boolean).join("\n")
+  );
+  const fullText = engPages.join("\n");
+  const re = /(?:^|\n)\s*(\d{1,3})\.\s+/g;
+  const qStarts = [];
+  let expected = 1, m;
+  while ((m = re.exec(fullText)) !== null) {
+    const num = parseInt(m[1], 10);
+    const inRange = qStarts.length === 0 ? (num >= 1 && num <= 20) : (num >= expected && num <= expected + 15);
+    if (inRange) {
+      if (qStarts.length) {
+        const prevBody = fullText.slice(qStarts[qStarts.length - 1].bodyStart, m.index);
+        if (!/\([aA]\)[\s\S]*\([bB]\)[\s\S]*\([cC]\)[\s\S]*\([dD]\)/.test(prevBody)) continue;
+      }
+      qStarts.push({ num, start: m.index, bodyStart: m.index + m[0].length });
+      expected = num + 1;
+    }
+  }
+  const questions = {};
+  for (let i = 0; i < qStarts.length; i++) {
+    const { num, bodyStart } = qStarts[i];
+    const bodyEnd = i + 1 < qStarts.length ? qStarts[i + 1].start : fullText.length;
+    let block = fullText.slice(bodyStart, bodyEnd).trim();
+    block = block.replace(/Copyright\s*©?[\s\S]*$/i, "").trim();
+    if (i === qStarts.length - 1) {
+      block = block.replace(new RegExp("\\n\\s*" + num + "\\.\\s+[\\s\\S]*$"), "").trim();
+    }
+    const om = block.match(/([\s\S]*)\([aA]\)\s*([\s\S]*?)\s*\([bB]\)\s*([\s\S]*?)\s*\([cC]\)\s*([\s\S]*?)\s*\([dD]\)\s*([\s\S]*)/);
+    if (!om) continue;
+    questions[num] = {
+      q: cleanPdfText(om[1]),
+      opts: [cleanPdfText(om[2]), cleanPdfText(om[3]), cleanPdfText(om[4]), cleanPdfText(om[5])]
+    };
+  }
+  return questions;
+}
+
+function parseSolutionsFromPages(pages) {
+  const cleaned = pages.map(p => p.split("\n").filter(ln => {
+    const st = ln.trim();
+    if (/www\.visionias\.in/i.test(st) && /Vision IAS/i.test(st)) return false;
+    if (/^VISIONIAS$/i.test(st) || st === "ANSWERS & EXPLANATIONS" || /^GENERAL STUDIES \(P\) TEST/i.test(st)) return false;
+    return true;
+  }).join("\n")).join("\n");
+  const re = /(?:^|\n)\s*(?:Q\s*)?(\d{1,3})\s*[.:)]\s*\(?([A-Da-d])\)?(?=\s|$)/g;
+  const matches = [];
+  let m;
+  while ((m = re.exec(cleaned)) !== null) {
+    matches.push({ num: parseInt(m[1], 10), ans: "ABCD".indexOf(m[2].toUpperCase()), bodyStart: m.index + m[0].length, start: m.index });
+  }
+  const solutions = {};
+  for (let i = 0; i < matches.length; i++) {
+    const { num, ans, bodyStart } = matches[i];
+    const bodyEnd = i + 1 < matches.length ? matches[i + 1].start : cleaned.length;
+    const expl = cleaned.slice(bodyStart, bodyEnd).replace(/[·•]\s*/g, "").replace(/\s+/g, " ").trim();
+    solutions[num] = { ans, expl };
+  }
+  return solutions;
+}
+
+function classifyMcq(qText, explText) {
+  const qLow = qText.toLowerCase(), cLow = (qText + " " + explText).toLowerCase();
+  let best = "polity", bestScore = 0;
+  for (const [tag, kws] of Object.entries(TAG_KEYWORDS)) {
+    let score = 0;
+    for (const kw of kws) {
+      if (kw.startsWith("\\b")) {
+        const rx = new RegExp(kw, "i");
+        if (rx.test(cLow)) score += rx.test(qLow) ? 2 : 1;
+      } else if (cLow.includes(kw)) {
+        score += qLow.includes(kw) ? 2 : 1;
+      }
+    }
+    if (score > bestScore) { bestScore = score; best = tag; }
+  }
+  return best;
+}
+
+async function classifyItemsWithAI(itemsToClassify) {
+  if (location.protocol === "file:") return { aiCount: 0, map: new Map() };
+  const resultMap = new Map();
+  const BATCH = 15;
+  const totalBatches = Math.ceil(itemsToClassify.length / BATCH);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const batchTags = Object.entries(TAG_LABEL_MAP).map(([tag, label]) => ({ tag, label }));
+
+  for (let b = 0; b < totalBatches; b++) {
+    const slice = itemsToClassify.slice(b * BATCH, (b + 1) * BATCH);
+    let done = false;
+    for (let attempt = 0; attempt < 4 && !done; attempt++) {
+      setPdfStatus(`Classifying with AI model (batch ${b + 1}/${totalBatches})...`, "info");
+      let res;
+      try {
+        res = await fetch("/api/classify", {
+          method: "POST",
+          signal: AbortSignal.timeout(12000),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: slice, existingTags: batchTags })
+        });
+      } catch {
+        return { aiCount: resultMap.size, map: resultMap };
+      }
+      if (res.status === 429) {
+        const errData = await res.json().catch(() => ({}));
+        const waitSec = Math.max(3, Math.min(Number(errData.retryAfterSec) || 20, 65));
+        for (let s = waitSec; s > 0; s--) {
+          setPdfStatus(`Rate limit reached — waiting ${s}s before continuing (batch ${b + 1}/${totalBatches})...`, "info");
+          await sleep(1000);
+        }
+        continue;
+      }
+      if (!res.ok) return { aiCount: resultMap.size, map: resultMap };
+      const data = await res.json().catch(() => ({}));
+      if (Array.isArray(data.results)) {
+        data.results.forEach(r => {
+          if (r && typeof r.index === "number" && r.tag) {
+            const slug = String(r.tag).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "polity";
+            const lbl = String(r.label || slug).trim();
+            if (!batchTags.some(t => t.tag === slug)) batchTags.push({ tag: slug, label: lbl });
+            resultMap.set(r.index, { tag: slug, label: lbl });
+          }
+        });
+      }
+      done = true;
+    }
+    if (!done) return { aiCount: resultMap.size, map: resultMap };
+  }
+  return { aiCount: resultMap.size, map: resultMap };
+}
+
+async function importFromPdfs() {
+  const qFile = document.getElementById("q-pdf-input").files[0];
+  const seFile = document.getElementById("se-pdf-input").files[0];
+  if (!qFile || !seFile) {
+    setPdfStatus("Please select both the <strong>Questions PDF</strong> and the <strong>Solutions PDF</strong>.", "err");
+    return;
+  }
+  const btn = document.getElementById("pdf-parse-btn");
+  btn.disabled = true;
+  try {
+    setPdfStatus("Reading Questions PDF...", "info");
+    const qPages = await extractPdfPages(qFile, true);
+    const questions = parseQuestionsFromPages(qPages);
+
+    setPdfStatus("Reading Solutions &amp; Explanations PDF...", "info");
+    const sePages = await extractPdfPages(seFile, false);
+    const solutions = parseSolutionsFromPages(sePages);
+
+    const sourceInput = (document.getElementById("pdf-source-input").value || "").trim();
+    const sourceName = sourceInput || qFile.name.replace(/\.pdf$/i, "");
+    const seen = new Set(mcqs.map(q => normQ(q.q)));
+    const pending = [];
+    let skippedDup = 0, unmatched = 0;
+
+    for (const numStr of Object.keys(questions).sort((a, b) => Number(a) - Number(b))) {
+      const num = Number(numStr);
+      if (!solutions[num]) { unmatched++; continue; }
+      const qd = questions[num], sd = solutions[num];
+      const norm = normQ(qd.q);
+      if (seen.has(norm)) { skippedDup++; continue; }
+      seen.add(norm);
+      pending.push({ index: pending.length, q: qd.q, opts: qd.opts, ans: sd.ans, expl: sd.expl });
+    }
+
+    if (pending.length === 0 && skippedDup === 0) {
+      setPdfStatus("No matching Question/Solution pairs were found. Ensure you uploaded a valid Questions PDF and Solutions PDF.", "err");
+      return;
+    }
+
+    let aiOutcome = { aiCount: 0, map: new Map() };
+    if (pending.length > 0) {
+      try {
+        aiOutcome = await classifyItemsWithAI(pending.map(p => ({ index: p.index, q: p.q, expl: p.expl })));
+      } catch {
+        aiOutcome = { aiCount: 0, map: new Map() };
+      }
+    }
+
+    const catCounts = {};
+    const newSections = [];
+    for (const p of pending) {
+      const aiChoice = aiOutcome.map.get(p.index);
+      let tag;
+      if (aiChoice && aiChoice.tag) {
+        const normSlug = String(aiChoice.tag).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "polity";
+        const existed = Boolean(TAG_LABEL_MAP[normSlug]);
+        tag = ensureTagExists(normSlug, aiChoice.label);
+        if (!existed) newSections.push(TAG_LABEL_MAP[tag]);
+      } else {
+        tag = classifyMcq(p.q, p.expl);
+      }
+      mcqs.push({ tag, tagLabel: TAG_LABEL_MAP[tag], source: sourceName, q: p.q, opts: p.opts, ans: p.ans, expl: p.expl });
+      catCounts[tag] = (catCounts[tag] || 0) + 1;
+    }
+
+    saveDynamicTags();
+    saveImportedToStorage();
+    updateImportedUi();
+    resetPdfInputs();
+    const breakdown = Object.entries(catCounts).map(([t, c]) => `${escHtml(TAG_LABEL_MAP[t])}: ${c}`).join(" · ");
+    const aiLabel = aiOutcome.aiCount === 0
+      ? "local fallback classifier"
+      : aiOutcome.aiCount < pending.length
+        ? `AI classified ${aiOutcome.aiCount}/${pending.length}, rest local`
+        : "AI classified";
+    const notes = [
+      skippedDup ? `${skippedDup} duplicates skipped` : "",
+      unmatched ? `${unmatched} unmatched` : "",
+      pending.length ? aiLabel : ""
+    ].filter(Boolean).join(", ");
+    const newSecMsg = newSections.length ? `<br>New section(s) created: <strong>${newSections.map(escHtml).join(", ")}</strong>` : "";
+    setPdfStatus(`Added <strong>${pending.length}</strong> new questions! (${notes})${newSecMsg}<br><span style="opacity:.85;font-size:.76rem">${breakdown}</span>`, "ok");
+  } catch (err) {
+    console.error(err);
+    setPdfStatus("Error parsing PDFs: " + escHtml(err.message), "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeAllModals(); return; }
+  if (document.querySelector(".modal-backdrop.open")) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target && (e.target.matches("input, textarea, select") || e.target.isContentEditable)) return;
+  if (e.repeat) return;
+
+  if (e.key === "/") { e.preventDefault(); openSearchModal(); return; }
+
+  if (document.getElementById("mcq-quiz-area").style.display === "block") {
+    if (e.key === "1") selectMcqOpt(0);
+    if (e.key === "2") selectMcqOpt(1);
+    if (e.key === "3") selectMcqOpt(2);
+    if (e.key === "4") selectMcqOpt(3);
+    if (e.key === "ArrowLeft") mcqPrev();
+    if (e.key === "ArrowRight" && mcqQIdx < mcqQuizList.length - 1) mcqNext(true);
+    if (e.key === "Enter" && quizStates[mcqQIdx]?.userAns >= 0) {
+      const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!btn || !btn.closest(".mcq-actions")) {
+        if (btn) btn.blur();
+        mcqNext(true);
+      }
+    }
+  }
+});
+
+// INIT
+loadImportedFromStorage();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "exams-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UPSC Flashcards & MCQ Quiz with PDF import and AI subject classification",
+  "scripts": {
+    "start": "node dev-server.js",
+    "dev": "vercel dev"
+  }
+}
