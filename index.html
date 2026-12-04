@@ -762,6 +762,7 @@ body.modal-open { overflow: hidden; }
     <div class="brand-mark">UP</div>
     <span>UPSC Quiz</span>
     <span class="brand-count" id="tab-mcq-cnt">85 Qs</span>
+    <span class="brand-count" id="cloud-sync-pill" style="display:none;color:var(--green);border-color:rgba(34,197,94,.3)">Synced</span>
   </div>
 
   <div class="topbar-right">
@@ -1583,6 +1584,7 @@ function deletePdfSource(src) {
   }
   saveDynamicTags();
   saveImportedToStorage();
+  scheduleCloudSync();
   if (mcqCat !== "all" && !TAG_LABEL_MAP[mcqCat]) {
     backToLauncher();
     updateImportedUi();
@@ -1776,6 +1778,7 @@ function toggleBookmarkCurrent() {
   if (bookmarkSet.has(k)) bookmarkSet.delete(k);
   else bookmarkSet.add(k);
   saveSet(BOOKMARKS_KEY, bookmarkSet);
+  scheduleCloudSync();
   updateQuickBanks();
   renderMcqQ();
 }
@@ -1791,6 +1794,7 @@ function selectMcqOpt(idx) {
   if (idx === q.ans) mistakeSet.delete(k);
   else mistakeSet.add(k);
   saveSet(MISTAKES_KEY, mistakeSet);
+  scheduleCloudSync();
   updateQuickBanks();
 
   renderMcqQ();
@@ -1850,6 +1854,7 @@ function recordAttemptStats(correct, wrong, skipped, total) {
       if (st.userAns === q.ans) subj[tag].right++;
     });
     localStorage.setItem(SUBJECT_STATS_KEY, JSON.stringify(subj));
+    scheduleCloudSync();
   } catch {}
 }
 
@@ -2017,6 +2022,7 @@ function openStatsModal() {
 function clearQuizHistory() {
   localStorage.removeItem(HISTORY_KEY);
   localStorage.removeItem(SUBJECT_STATS_KEY);
+  scheduleCloudSync();
   renderStatsModal();
 }
 
@@ -2180,6 +2186,7 @@ function clearImportedMcqs() {
     backToLauncher();
   }
   updateImportedUi();
+  scheduleCloudSync();
   setPdfStatus(`Cleared ${removed} imported question${removed === 1 ? "" : "s"}. Base ${BASE_MCQ_COUNT} questions remain.`, "info");
 }
 
@@ -2443,6 +2450,7 @@ async function importFromPdfs() {
 
     saveDynamicTags();
     saveImportedToStorage();
+    scheduleCloudSync();
     updateImportedUi();
     resetPdfInputs();
     const breakdown = Object.entries(catCounts).map(([t, c]) => `${escHtml(TAG_LABEL_MAP[t])}: ${c}`).join(" · ");
@@ -2493,8 +2501,100 @@ document.addEventListener("keydown", e => {
   }
 });
 
+let syncTimer = null;
+function setSyncPill(text, color) {
+  const el = document.getElementById("cloud-sync-pill");
+  if (!el) return;
+  el.style.display = "inline-block";
+  el.textContent = text;
+  if (color) el.style.color = color;
+}
+
+function scheduleCloudSync() {
+  if (location.protocol === "file:") return;
+  if (syncTimer) clearTimeout(syncTimer);
+  setSyncPill("Syncing...", "var(--amber)");
+  syncTimer = setTimeout(() => { syncTimer = null; pushCloudSync(); }, 600);
+}
+
+async function pushCloudSync() {
+  if (location.protocol === "file:") return;
+  try {
+    const baseKeys = new Set(["polity","ir","eco","sec","env","soc","sci","cul","eth","sch"]);
+    const customTags = {};
+    for (const [k, v] of Object.entries(TAG_LABEL_MAP)) {
+      if (!baseKeys.has(k)) customTags[k] = v;
+    }
+    let hist = [], subj = {};
+    try { hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch {}
+    try { subj = JSON.parse(localStorage.getItem(SUBJECT_STATS_KEY) || "{}"); } catch {}
+    const r = await fetch("/api/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mcqs: mcqs.slice(BASE_MCQ_COUNT),
+        dynamic_tags: customTags,
+        bookmarks: [...bookmarkSet],
+        mistakes: [...mistakeSet],
+        history: hist,
+        subject_stats: subj
+      })
+    });
+    if (r.ok) setSyncPill("Synced", "var(--green)");
+  } catch {}
+}
+
+async function loadCloudSync() {
+  if (location.protocol === "file:") return;
+  try {
+    const r = await fetch("/api/sync");
+    if (!r.ok) return;
+    const json = await r.json();
+    const d = json && json.data;
+    setSyncPill("Synced", "var(--green)");
+    if (!d) return;
+
+    if (d.dynamic_tags && typeof d.dynamic_tags === "object") {
+      for (const [k, v] of Object.entries(d.dynamic_tags)) ensureTagExists(k, v);
+      saveDynamicTags();
+    }
+    if (Array.isArray(d.mcqs) && d.mcqs.length) {
+      mcqs.length = BASE_MCQ_COUNT;
+      const seen = new Set(mcqs.map(q => normQ(q.q)));
+      d.mcqs.forEach(item => {
+        if (item && item.q && Array.isArray(item.opts) && item.opts.length === 4 &&
+            Number.isInteger(item.ans) && item.ans >= 0 && item.ans < 4) {
+          const k = normQ(item.q);
+          if (!seen.has(k)) {
+            if (item.tag) item.tag = ensureTagExists(item.tag, item.tagLabel);
+            mcqs.push(item);
+            seen.add(k);
+          }
+        }
+      });
+      saveImportedToStorage();
+    }
+    if (Array.isArray(d.bookmarks)) {
+      bookmarkSet = new Set(d.bookmarks);
+      saveSet(BOOKMARKS_KEY, bookmarkSet);
+    }
+    if (Array.isArray(d.mistakes)) {
+      mistakeSet = new Set(d.mistakes);
+      saveSet(MISTAKES_KEY, mistakeSet);
+    }
+    if (Array.isArray(d.history)) {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(d.history)); } catch {}
+    }
+    if (d.subject_stats && typeof d.subject_stats === "object") {
+      try { localStorage.setItem(SUBJECT_STATS_KEY, JSON.stringify(d.subject_stats)); } catch {}
+    }
+    updateImportedUi();
+  } catch {}
+}
+
 // INIT
 loadImportedFromStorage();
+loadCloudSync();
 </script>
 </body>
 </html>

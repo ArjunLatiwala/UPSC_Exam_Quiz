@@ -13,6 +13,7 @@ if (fs.existsSync(envPath)) {
 
 const classifyHandler = require("./api/classify.js");
 const searchHandler = require("./api/search.js");
+const syncHandler = require("./api/sync.js");
 const ROOT_DIR = path.resolve(__dirname);
 const PORT = Number(process.env.PORT || 8765);
 const MIME = {
@@ -28,8 +29,8 @@ const MIME = {
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
 
-  if (urlPath === "/api/classify" || urlPath === "/api/search") {
-    const handler = urlPath === "/api/search" ? searchHandler : classifyHandler;
+  if (urlPath === "/api/classify" || urlPath === "/api/search" || urlPath === "/api/sync") {
+    const handler = urlPath === "/api/search" ? searchHandler : urlPath === "/api/sync" ? syncHandler : classifyHandler;
     let body = "";
     req.on("data", chunk => { body += chunk; });
     req.on("end", async () => {
